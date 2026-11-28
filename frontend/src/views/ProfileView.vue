@@ -9,7 +9,7 @@ import { icons } from '../components/icons'
 import { addDays, monthLong, startOfWeek, toIso, todayIso, weekdayShort } from '../lib/dates'
 import { loadOverview, type GroupEntry } from '../lib/loadOverview'
 import { formatMoney, formatTotals, fromCents, parseAmount, toCents } from '../lib/money'
-import { groupLook, initial, totals } from '../lib/overview'
+import { initial, tileColor, totals } from '../lib/overview'
 import { monthCells, myDailyShares, myItemsOn, sumRange, weekTotals } from '../lib/spending'
 
 const router = useRouter()
@@ -170,7 +170,7 @@ function signOut() {
 
         <ul v-if="period === 'day'" class="list">
           <li v-for="item in todayItems" :key="item.expense.id" class="row">
-            <span class="tile spending__tile" :style="{ background: groupLook(item.expense.groupId).tile }" aria-hidden="true"></span>
+            <span class="tile spending__tile" :style="{ background: tileColor(item.expense.groupId) }" aria-hidden="true"></span>
             <span class="row__main">
               <span class="row__title">{{ item.expense.description }}</span>
               <span class="row__sub">{{ (item.expense as Expense & { groupName: string }).groupName }}, your share</span>
@@ -250,7 +250,7 @@ function signOut() {
         <div v-if="byGroup.length">
           <h3 class="where__title">Where {{ monthLong(today) }}'s money went</h3>
           <div v-for="g in byGroup" :key="g.groupId" class="where">
-            <span class="where__tile" :style="{ background: groupLook(g.groupId).tile }" aria-hidden="true"></span>
+            <span class="where__tile" :style="{ background: tileColor(g.groupId) }" aria-hidden="true"></span>
             <span class="where__main">
               <span>{{ g.name }}</span>
               <span class="where__track" aria-hidden="true"><span :style="{ width: g.width }"></span></span>

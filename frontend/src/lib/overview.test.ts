@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import type { ActivityItem, GroupBalances } from '../api/types'
-import { groupStatus, totals } from './overview'
+import type { ActivityItem, GroupBalances, GroupSummary } from '../api/types'
+import { byPerson, groupLook, groupStatus, totals, type MyTransfer } from './overview'
+import { GROUP_ICONS, guessIcon } from './groupIcons'
 import { describeActivity } from './activity'
 import { monthCells, myDailyShares, sumRange, weekTotals } from './spending'
 
@@ -98,5 +99,52 @@ describe('spending', () => {
     expect(cells.slice(0, 6).every((c) => c.day === null)).toBe(true) // 1 Nov 2026 is a Sunday
     expect(cells[6].day).toBe(1)
     expect(cells.filter((c) => c.day !== null)).toHaveLength(30)
+  })
+})
+
+describe('guessIcon', () => {
+  it('picks an icon from words in the group name', () => {
+    expect(guessIcon('Lisbon trip')).toBe('trip')
+    expect(guessIcon('Flat 4B')).toBe('home')
+    expect(guessIcon('Friday football')).toBe('sport')
+    expect(guessIcon("Mai's birthday dinner")).toBe('food')
+  })
+
+  it('returns null when nothing fits', () => {
+    expect(guessIcon('Group 7')).toBeNull()
+  })
+})
+
+describe('groupLook', () => {
+  it('uses the icon the group chose over a guess from its name', () => {
+    const home = GROUP_ICONS.find((i) => i.id === 'home')!.path
+    expect(groupLook({ id: 'g1', name: 'Lisbon trip', icon: 'home' }).icon).toBe(home)
+  })
+})
+
+describe('byPerson', () => {
+  const flat: GroupSummary = { id: 'flat', name: 'Flat', description: null, currency: 'EUR', icon: null, role: 'OWNER', createdAt: '' }
+  const trip = { ...flat, id: 'trip', name: 'Trip' }
+  const t = (group: GroupSummary, from: string, to: string, amount: number): MyTransfer => ({
+    group,
+    fromUserId: from,
+    fromName: from,
+    toUserId: to,
+    toName: to,
+    amount,
+    direction: to === 'me' ? 'incoming' : 'outgoing',
+  })
+
+  it('shows someone in two groups once, with the total', () => {
+    const people = byPerson([t(flat, 'mai', 'me', 25.4), t(trip, 'mai', 'me', 67.75), t(trip, 'sam', 'me', 76.15)])
+    expect(people.map((p) => [p.name, p.netCents, p.transfers.length])).toEqual([
+      ['mai', 9315, 2],
+      ['sam', 7615, 1],
+    ])
+  })
+
+  it('nets money owed both ways between the same two people', () => {
+    const [mai] = byPerson([t(flat, 'mai', 'me', 25.4), t(trip, 'me', 'mai', 30)])
+    expect(mai.netCents).toBe(-460)
   })
 })

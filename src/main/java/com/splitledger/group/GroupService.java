@@ -47,8 +47,9 @@ public class GroupService {
                 .orElseThrow(() -> new ResourceNotFoundException("Authenticated user no longer exists."));
         String currency = request.currency() != null ? request.currency() : creator.getDefaultCurrency();
 
-        ExpenseGroup group = groupRepository.save(
-                new ExpenseGroup(request.name().trim(), request.description(), currency, creator));
+        ExpenseGroup newGroup = new ExpenseGroup(request.name().trim(), request.description(), currency, creator);
+        newGroup.setIcon(request.icon());
+        ExpenseGroup group = groupRepository.save(newGroup);
         GroupMember owner = memberRepository.save(new GroupMember(group, creator, GroupRole.OWNER));
         // Flush so generated timestamps/version are populated in the response.
         memberRepository.flush();

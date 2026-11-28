@@ -15,6 +15,7 @@ const tabs = [
 
 <template>
   <nav class="tabbar" aria-label="Main">
+    <RouterLink to="/" class="tabbar__brand" active-class="" exact-active-class="">SplitLedger</RouterLink>
     <RouterLink
       v-for="tab in tabs"
       :key="tab.to"

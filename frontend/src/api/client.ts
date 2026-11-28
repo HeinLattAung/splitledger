@@ -1,5 +1,6 @@
 import { auth } from '../auth'
 import type {
+  GroupIcon,
   ActivityPage,
   AuthResponse,
   Expense,
@@ -90,7 +91,7 @@ export const api = {
 
   groups: () => request<GroupSummary[]>('GET', '/groups'),
   group: (groupId: string) => request<GroupDetail>('GET', `/groups/${groupId}`),
-  createGroup: (body: { name: string; currency?: string; description?: string }) =>
+  createGroup: (body: { name: string; currency?: string; description?: string; icon?: GroupIcon }) =>
     request<GroupDetail>('POST', '/groups', { body }),
   addMember: (groupId: string, email: string) =>
     request<Member>('POST', `/groups/${groupId}/members`, { body: { email } }),

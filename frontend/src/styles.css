@@ -235,3 +235,54 @@ button, input, select { font: inherit; color: inherit; }
 .state strong { color: var(--plum); font-size: 18px; }
 .skeleton { height: 64px; border-radius: 16px; background: linear-gradient(90deg, #f4f0fa, #fbf9fe, #f4f0fa); margin: 10px 20px; }
 .error-banner { margin: 14px 20px 0; }
+
+/* ---------- Wide screens: sidebar menu, centred pages, dialogs instead of bottom sheets ---------- */
+.tabbar .tabbar__brand { display: none; }
+
+@media (min-width: 900px) {
+  :root { --sidebar-width: 232px; }
+
+  #app { max-width: none; background: #f4f0fa; }
+  .shell { min-height: 100dvh; }
+  .shell--tabs { margin-left: var(--sidebar-width); }
+
+  .tabbar {
+    left: 0; top: 0; bottom: 0; transform: none; width: var(--sidebar-width); max-width: none; height: auto;
+    padding: 28px 16px; border-top: 0; border-right: 1px solid var(--line);
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .tabbar a {
+    flex-direction: row; gap: 12px; padding: 12px 14px; border-radius: 14px; font-size: 16px; color: var(--muted);
+  }
+  .tabbar a:hover { background: #f4f0fa; color: var(--plum); }
+  .tabbar a.router-link-active { background: var(--marigold-soft); color: var(--plum); }
+  .tabbar .tabbar__brand {
+    display: block; padding: 0 14px 20px; font-size: 21px; font-weight: 700; color: var(--plum); background: none;
+  }
+
+  .page {
+    max-width: 980px; margin: 0 auto; padding: 28px 40px 48px; background: #ffffff; min-height: 100dvh;
+  }
+  .hero { border-radius: var(--radius-sheet); padding: 24px 28px 26px; }
+  .hero__brand { display: none; }
+  .section { padding: 24px 4px 0; }
+  .soft-card { margin: 16px 0 0; }
+  .skeleton, .error-banner { margin-left: 0; margin-right: 0; }
+  .groups-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 32px; padding: 8px 4px 0; }
+  .groups-list > li > .row { border-bottom: 1px solid var(--line); }
+
+  /* Group page: balances and settle-up beside the expense list. */
+  .group-body { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 36px; align-items: start; }
+
+  /* The add-expense button sits at the end of the page instead of above the (now absent) tab bar. */
+  .action-bar {
+    position: sticky; bottom: 0; left: auto; transform: none; max-width: 360px; margin-left: auto;
+    padding: 20px 0 0; background: transparent;
+  }
+
+  .sheet-backdrop { align-items: center; padding: 24px; }
+  .sheet { max-width: 520px; border-radius: var(--radius-sheet); padding: 18px 28px 28px; }
+  .sheet__handle { display: none; }
+
+  .toast { bottom: 28px; left: calc(50% + var(--sidebar-width) / 2); }
+}

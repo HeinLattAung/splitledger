@@ -72,6 +72,19 @@ class GroupServiceTest {
         assertThat(membership.getValue().getRole()).isEqualTo(GroupRole.OWNER);
         assertThat(response.currency()).isEqualTo("EUR");
         assertThat(response.members()).extracting(MemberResponse::role).containsExactly(GroupRole.OWNER);
+        assertThat(response.icon()).isNull();
+    }
+
+    @Test
+    void createGroupKeepsTheChosenIcon() {
+        when(userRepository.findById(owner.getId())).thenReturn(Optional.of(owner));
+        when(groupRepository.save(any(ExpenseGroup.class))).thenAnswer(inv -> withId(inv.getArgument(0)));
+        when(memberRepository.save(any(GroupMember.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        GroupDetailResponse response =
+                groupService.createGroup(owner.getId(), new CreateGroupRequest("Flat 4B", null, null, "home"));
+
+        assertThat(response.icon()).isEqualTo("home");
     }
 
     @Test

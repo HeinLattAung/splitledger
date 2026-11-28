@@ -43,8 +43,8 @@ async function join() {
     <div class="join__top">
       <span class="wordmark">SplitLedger</span>
       <template v-if="preview">
-        <span class="tile join__tile" :style="{ background: groupLook(preview.groupId).tile }" aria-hidden="true">
-          <AppIcon :path="groupLook(preview.groupId).icon" :size="36" :stroke-width="1.8" />
+        <span class="tile join__tile" :style="{ background: groupLook({ id: preview.groupId, name: preview.groupName }).tile }" aria-hidden="true">
+          <AppIcon :path="groupLook({ id: preview.groupId, name: preview.groupName }).icon" :size="36" :stroke-width="1.8" />
         </span>
         <p class="join__invited">{{ preview.invitedBy }} invited you to</p>
         <h1>{{ preview.groupName }}</h1>

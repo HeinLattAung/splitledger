@@ -56,7 +56,7 @@ class GroupControllerTest {
 
     private GroupDetailResponse sampleGroup() {
         MemberResponse owner = new MemberResponse(userId, "alice@example.com", "Alice", GroupRole.OWNER, Instant.now());
-        return new GroupDetailResponse(groupId, "Trip", null, "USD", userId, Instant.now(), 0, List.of(owner));
+        return new GroupDetailResponse(groupId, "Trip", null, "USD", null, userId, Instant.now(), 0, List.of(owner));
     }
 
     @Test

@@ -37,6 +37,10 @@ public class ExpenseGroup {
     @Column(name = "currency", nullable = false, length = 3)
     private String currency;
 
+    /** One of {@link com.splitledger.group.dto.CreateGroupRequest#ICONS}, or null to let the app choose. */
+    @Column(name = "icon", length = 16)
+    private String icon;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by", nullable = false, updatable = false)
     private User createdBy;
@@ -90,6 +94,14 @@ public class ExpenseGroup {
 
     public void setCurrency(String currency) {
         this.currency = currency;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
     }
 
     public User getCreatedBy() {

@@ -38,7 +38,7 @@ function onCreated(group: GroupDetail) {
 <template>
   <main class="page">
     <header class="hero">
-      <div class="hero__top">
+      <div class="hero__top hero__brand">
         <span class="wordmark">SplitLedger</span>
         <RouterLink to="/profile" class="profile-dot" :aria-label="`Your profile, ${me.fullName}`">{{ initial(me.fullName) }}</RouterLink>
       </div>
@@ -75,8 +75,8 @@ function onCreated(group: GroupDetail) {
     <ul v-else-if="entries" class="list groups-list">
       <li v-for="entry in entries" :key="entry.group.id">
         <RouterLink :to="`/groups/${entry.group.id}`" class="row">
-          <span class="tile" :style="{ background: groupLook(entry.group.id).tile }" aria-hidden="true">
-            <AppIcon :path="groupLook(entry.group.id).icon" :size="28" :stroke-width="1.8" />
+          <span class="tile" :style="{ background: groupLook(entry.group).tile }" aria-hidden="true">
+            <AppIcon :path="groupLook(entry.group).icon" :size="28" :stroke-width="1.8" />
           </span>
           <span class="row__main">
             <span class="row__title">{{ entry.group.name }}</span>

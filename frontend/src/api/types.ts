@@ -16,11 +16,14 @@ export interface AuthResponse {
 
 export type GroupRole = 'OWNER' | 'MEMBER'
 
+export type GroupIcon = 'trip' | 'home' | 'food' | 'sport' | 'friends' | 'event' | 'work' | 'other'
+
 export interface GroupSummary {
   id: string
   name: string
   description: string | null
   currency: string
+  icon: GroupIcon | null
   role: GroupRole
   createdAt: string
 }
@@ -38,6 +41,7 @@ export interface GroupDetail {
   name: string
   description: string | null
   currency: string
+  icon: GroupIcon | null
   createdBy: string
   createdAt: string
   version: number

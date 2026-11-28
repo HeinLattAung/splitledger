@@ -1,4 +1,5 @@
-import type { GroupBalances, GroupSummary, SuggestedTransfer } from '../api/types'
+import type { GroupBalances, GroupIcon, GroupSummary, SuggestedTransfer } from '../api/types'
+import { iconPath } from './groupIcons'
 import { formatMoney, toCents } from './money'
 
 /** What one group means for the signed-in user. */
@@ -52,20 +53,42 @@ export function myTransfers(group: GroupSummary, balances: GroupBalances, meId: 
     .map((t) => ({ ...t, group, direction: t.toUserId === meId ? 'incoming' : 'outgoing' }))
 }
 
-/** Stable decoration for a group (its tile color and icon), derived from its id. */
+/** Everything between the signed-in user and one other person in one currency, across all groups. */
+export interface PersonBalance {
+  key: string
+  userId: string
+  name: string
+  currency: string
+  /** Positive: they owe you. Negative: you owe them. */
+  netCents: number
+  transfers: MyTransfer[]
+}
+
+/** Combines payments per person (and currency), biggest first, so someone in two groups shows once. */
+export function byPerson(transfers: MyTransfer[]): PersonBalance[] {
+  const people = new Map<string, PersonBalance>()
+  for (const t of transfers) {
+    const incoming = t.direction === 'incoming'
+    const userId = incoming ? t.fromUserId : t.toUserId
+    const currency = t.group.currency
+    const key = `${userId}:${currency}`
+    const person = people.get(key) ?? {
+      key,
+      userId,
+      name: incoming ? t.fromName : t.toName,
+      currency,
+      netCents: 0,
+      transfers: [],
+    }
+    person.netCents += incoming ? toCents(t.amount) : -toCents(t.amount)
+    person.transfers.push(t)
+    people.set(key, person)
+  }
+  return [...people.values()].sort((a, b) => Math.abs(b.netCents) - Math.abs(a.netCents))
+}
+
+/** Stable tile color for anything with an id (a group, an expense). */
 const TILES = ['var(--tile-pink)', 'var(--tile-mint)', 'var(--tile-blue)', 'var(--tile-sun)', 'var(--tile-violet)']
-const ICONS = [
-  // people
-  'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a4 4 0 100-8 4 4 0 000 8zM21 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
-  // house
-  'M3 11l9-7 9 7M5 9.5V20h14V9.5M10 20v-6h4v6',
-  // plane
-  'M2 16l20-8-6 12-3-5-5-1zM13 15l-2 4',
-  // basket
-  'M5 9h14l-1.5 10h-11zM9 9l3-5 3 5',
-  // ball
-  'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7l4 3-1.5 4.5h-5L8 10zM12 3v4M16 10l4.5-1.5M14.5 14.5L17 19M9.5 14.5L7 19M8 10L3.5 8.5',
-]
 
 function hash(text: string): number {
   let h = 0
@@ -73,9 +96,13 @@ function hash(text: string): number {
   return Math.abs(h)
 }
 
-export function groupLook(groupId: string) {
-  const h = hash(groupId)
-  return { tile: TILES[h % TILES.length], icon: ICONS[(h >> 3) % ICONS.length] }
+export function tileColor(id: string): string {
+  return TILES[hash(id) % TILES.length]
+}
+
+/** A group's tile color and icon. The icon is the group's own choice, or a guess from its name. */
+export function groupLook(group: { id: string; name: string; icon?: GroupIcon | null }) {
+  return { tile: tileColor(group.id), icon: iconPath(group.name, group.icon) }
 }
 
 const AVATARS = ['var(--tile-pink)', 'var(--tile-blue)', 'var(--tile-mint)', 'var(--tile-violet)', 'var(--tile-sun)']

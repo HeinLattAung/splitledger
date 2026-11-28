@@ -7,7 +7,9 @@ const route = useRoute()
 </script>
 
 <template>
-  <RouterView :key="route.path" />
+  <div class="shell" :class="{ 'shell--tabs': route.meta.tabs }">
+    <RouterView :key="route.path" />
+  </div>
   <TabBar v-if="route.meta.tabs" />
   <ToastHost />
 </template>

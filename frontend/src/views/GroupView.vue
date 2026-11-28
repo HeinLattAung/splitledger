@@ -9,7 +9,7 @@ import InviteSheet from '../components/InviteSheet.vue'
 import { icons } from '../components/icons'
 import { dayNumber, monthShort, todayIso } from '../lib/dates'
 import { formatMoney, toCents } from '../lib/money'
-import { avatarColor, groupLook, groupStatus, initial } from '../lib/overview'
+import { avatarColor, groupLook, groupStatus, initial, tileColor } from '../lib/overview'
 import { showToast } from '../lib/toast'
 
 const props = defineProps<{ id: string }>()
@@ -41,7 +41,7 @@ async function load() {
 onMounted(load)
 watch(() => props.id, load)
 
-const look = computed(() => groupLook(props.id))
+const look = computed(() => (group.value ? groupLook(group.value) : null))
 const isOwner = computed(() => group.value?.members.find((m) => m.userId === me.id)?.role === 'OWNER')
 const status = computed(() => (balances.value ? groupStatus(balances.value, me.id) : null))
 const currency = computed(() => group.value?.currency ?? me.defaultCurrency)
@@ -136,8 +136,8 @@ function paidLine(e: Expense) {
           </div>
         </div>
         <div class="group-title">
-          <span class="tile group-title__tile" :style="{ background: look.tile }" aria-hidden="true">
-            <AppIcon :path="look.icon" :size="32" :stroke-width="1.8" />
+          <span class="tile group-title__tile" :style="{ background: look?.tile }" aria-hidden="true">
+            <AppIcon v-if="look" :path="look.icon" :size="32" :stroke-width="1.8" />
           </span>
           <div>
             <h1>{{ group.name }}</h1>
@@ -152,6 +152,8 @@ function paidLine(e: Expense) {
         </div>
       </header>
 
+      <div class="group-body">
+      <div class="group-body__side">
       <section class="section" aria-labelledby="who">
         <h2 id="who" class="section__title">Who owes what</h2>
         <ul class="list">
@@ -193,14 +195,15 @@ function paidLine(e: Expense) {
         </div>
       </section>
       <p v-else class="soft-card section__hint">Everyone is even. Nothing to settle.</p>
+      </div>
 
-      <section class="section" aria-labelledby="exp">
+      <section class="section group-body__main" aria-labelledby="exp">
         <h2 id="exp" class="section__title">Expenses</h2>
         <p v-if="expenses.length === 0" class="section__hint">No expenses yet. Add the first one to see who owes whom.</p>
         <ul class="list">
           <li v-for="e in expenses" :key="e.id">
             <button type="button" class="row" @click="sheet = { kind: 'expense', expense: e }">
-              <span class="date-tile" :style="{ background: groupLook(e.id).tile }" aria-hidden="true">
+              <span class="date-tile" :style="{ background: tileColor(e.id) }" aria-hidden="true">
                 <b>{{ dayNumber(e.expenseDate) }}</b><span>{{ monthShort(e.expenseDate) }}</span>
               </span>
               <span class="row__main">
@@ -212,6 +215,7 @@ function paidLine(e: Expense) {
           </li>
         </ul>
       </section>
+      </div>
 
       <div class="action-bar">
         <button type="button" class="btn btn--primary btn--block" @click="sheet = { kind: 'expense', expense: null }">
