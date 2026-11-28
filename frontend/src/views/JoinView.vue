@@ -95,7 +95,8 @@ async function join() {
 <style scoped>
 .join {
   min-height: 100dvh;
-  background: var(--marigold);
+  background: var(--hero);
+  color: var(--on-hero);
   display: flex;
   flex-direction: column;
 }
@@ -112,7 +113,7 @@ async function join() {
   height: 72px;
   border-radius: 24px;
   margin-top: 18px;
-  border: 4px solid #fff;
+  border: 4px solid var(--surface);
 }
 .join__invited {
   font-size: 18px;
@@ -128,7 +129,8 @@ async function join() {
 }
 .join__sheet {
   margin-top: auto;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   padding: 24px 24px 32px;
   display: flex;
@@ -145,11 +147,11 @@ async function join() {
 .join__facts div {
   padding: 12px 6px;
   border-radius: 16px;
-  background: var(--marigold-soft);
+  background: var(--sun-soft);
 }
 .join__facts dt {
   font-size: 13px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .join__facts dd {
   margin: 2px 0 0;
@@ -159,7 +161,7 @@ async function join() {
 .join__text {
   font-size: 16px;
   line-height: 1.45;
-  color: #4a3f63;
+  color: var(--text-muted);
 }
 .join__later {
   align-self: center;

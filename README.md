@@ -6,14 +6,14 @@ An app for splitting shared expenses within groups — who paid, who owes what, 
 
 ## The web app
 
-`frontend/` is a Vue 3 + TypeScript single-page app (Vite, Vue Router) designed mobile-first:
+`frontend/` is a Vue 3 + TypeScript single-page app (Vite, Vue Router), designed mobile-first with a sidebar layout on wide screens and light and dark themes:
 
-- **Groups** — what you're owed and owe across all groups, and each group's status in a sentence ("Thura owes you €56.66").
+- **Groups** — what you're owed and owe across all groups, and each group's status in a sentence ("Thura owes you €56.66"). Each group has an icon, chosen when it's created or guessed from its name.
 - **Group page** — who owes what, the fewest payments to settle up (**Record payment**, with **Undo**), and the expense list.
 - **Add / edit expense** — split equally or by exact amounts, with a live preview that uses the backend's rounding rule ("you take the extra cent because you paid") and a running "still to share out" total. Creating sends an `Idempotency-Key`; editing sends the expense's `version`, and if someone else saved first the sheet reloads their version, says who changed it and highlights what changed.
 - **Activity** — everything that happened, across groups or filtered to one, with paging.
-- **Payments** — everything you owe or are owed, across every group.
-- **Profile** — your share of spending by day, week (bar chart) and month (calendar), a monthly budget, and where the money went.
+- **Payments** — one line per person, netted across every group, with each group's payment (or all of them at once) a tap away.
+- **Profile** — your share of spending by day, week (bar chart) and month (calendar), a monthly budget, where the money went, and the colour theme (automatic, light or dark).
 - **Invites** — owners make a link to copy or share; opening it signed out leads through sign-up and straight into the group.
 
 Payments, Profile and the all-groups activity feed are assembled in the browser from the per-group endpoints, and the monthly budget is stored on the device; dedicated API endpoints for these are a natural next step.
@@ -143,8 +143,10 @@ src/test/java/com/splitledger
 frontend/src
 ├── api/                  Typed API client (ProblemDetail errors, Idempotency-Key) and response types
 ├── views/                Sign in, Groups, Group, Activity, Payments, Profile, Join
-├── components/           Menu bar, bottom sheet, expense / invite / new-group sheets, toasts
-└── lib/                  Money and split maths (mirrors the backend), dates, activity sentences, spending totals
+├── components/           Menu bar, bottom sheet, expense / invite / new-group sheets, payment rows, toasts
+├── lib/                  Money and split maths (mirrors the backend), dates, activity sentences, spending totals,
+│                         payments, group icons, theme
+└── styles/               Design tokens (light and dark), base elements, shared components, layout
 ```
 
 ## Running locally
@@ -175,6 +177,10 @@ frontend/src
    ```bash
    npm run dev
    ```
+6. Optional: load demo accounts, groups and expenses so there's something to look at. Run it from the project root; it prints the demo sign-in when it finishes.
+   ```bash
+   node scripts/seed-demo.mjs
+   ```
 
 `application.yml` contains a JWT signing key **for local development only**. Set `SPLITLEDGER_JWT_SECRET` (a Base64 key of at least 256 bits) anywhere else.
 
@@ -192,12 +198,14 @@ Unit tests plus the Testcontainers integration tests (Docker must be running; wi
 
 Surefire runs `*Test` classes during `test`; Failsafe runs `*IT` classes during `integration-test`, so `./mvnw test` never touches Docker.
 
-Frontend unit tests (split and money maths, activity sentences, spending totals) and the type-checked production build:
+Frontend lint (ESLint), formatting check (Prettier), unit tests (split and money maths, activity sentences, spending totals, group icons, payments per person) and the type-checked production build:
 ```bash
-cd frontend && npm test && npm run build
+cd frontend && npm run lint && npm run format:check && npm test && npm run build
 ```
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` (unit and integration tests) and the frontend's tests, type-check and build on every push to `main` and on every pull request.
+`npm run format` formats the frontend code with Prettier, and `npm run lint:fix` fixes what ESLint can.
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` (unit and integration tests) and the frontend's lint, formatting check, tests, type-check and build on every push to `main` and on every pull request.
 
 ### Configuration
 

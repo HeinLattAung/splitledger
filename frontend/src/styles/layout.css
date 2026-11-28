@@ -1,0 +1,230 @@
+/* Page structure: the marigold header, page body, bottom bars and the wide-screen layout. */
+
+/* ---------- Page header (marigold block) ---------- */
+.hero {
+  background: var(--hero);
+  color: var(--on-hero);
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+  padding: 20px 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+/* Everything on the marigold header keeps strong contrast in both themes. */
+.hero {
+  --text-muted: var(--on-hero-muted);
+}
+.hero .btn--primary {
+  background: var(--hero-control);
+  color: var(--on-hero-control);
+}
+.hero .btn--link {
+  color: var(--on-hero);
+}
+.hero__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hero h1 {
+  font-size: 30px;
+  line-height: 1.15;
+  font-weight: 700;
+}
+.wordmark {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+/* ---------- Page body ---------- */
+.page {
+  padding-bottom: calc(var(--tabbar-height) + 96px);
+}
+.section {
+  padding: 20px 20px 0;
+}
+.section__title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.section__hint {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* ---------- Bottom bars ---------- */
+.action-bar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: var(--tabbar-height);
+  width: 100%;
+  max-width: 480px;
+  padding: 12px 20px;
+  background: var(--surface);
+  z-index: 20;
+}
+.tabbar {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 0;
+  z-index: 30;
+  width: 100%;
+  max-width: 480px;
+  height: var(--tabbar-height);
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.tabbar a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-decoration: none;
+  color: var(--text-faint);
+  font-size: 12px;
+  font-weight: 500;
+}
+.tabbar a.router-link-active {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.tabbar .tabbar__brand {
+  display: none;
+}
+
+/* ---------- Wide screens: sidebar menu, centred pages, dialogs instead of bottom sheets ---------- */
+@media (min-width: 900px) {
+  /* One continuous surface beside the sidebar, so wide windows have no empty side bands. */
+  #app {
+    max-width: none;
+  }
+  .shell {
+    min-height: 100dvh;
+  }
+  .shell--tabs {
+    margin-left: var(--sidebar-width);
+  }
+
+  .tabbar {
+    left: 0;
+    top: 0;
+    bottom: 0;
+    transform: none;
+    width: var(--sidebar-width);
+    max-width: none;
+    height: auto;
+    padding: 28px 16px;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tabbar a {
+    flex-direction: row;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 16px;
+    color: var(--text-muted);
+  }
+  .tabbar a:hover {
+    background: var(--surface-sunken);
+    color: var(--text);
+  }
+  .tabbar a.router-link-active {
+    background: var(--sun-soft);
+    color: var(--text);
+  }
+  .tabbar .tabbar__brand {
+    display: block;
+    padding: 0 14px 20px;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text);
+    background: none;
+  }
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 48px 56px;
+  }
+  .hero {
+    border-radius: var(--radius-sheet);
+    padding: 24px 28px 26px;
+  }
+  .hero__brand {
+    display: none;
+  }
+  /* Totals stay a readable size instead of stretching across the whole header. */
+  .hero .totals {
+    max-width: 560px;
+  }
+  .section {
+    padding: 24px 4px 0;
+  }
+  .soft-card {
+    margin: 16px 0 0;
+  }
+  .skeleton,
+  .error-banner {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .groups-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 32px;
+    padding: 8px 4px 0;
+  }
+  .groups-list > li > .row {
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* Group page: balances and settle-up beside the expense list. */
+  .group-body {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 36px;
+    align-items: start;
+  }
+
+  /* The add-expense button sits at the end of the page instead of above the (now absent) tab bar. */
+  .action-bar {
+    position: sticky;
+    bottom: 0;
+    left: auto;
+    transform: none;
+    max-width: 360px;
+    margin-left: auto;
+    padding: 20px 0 0;
+    background: transparent;
+  }
+
+  .sheet-backdrop {
+    align-items: center;
+    padding: 24px;
+  }
+  .sheet {
+    max-width: 520px;
+    border-radius: var(--radius-sheet);
+    padding: 18px 28px 28px;
+  }
+  .sheet__handle {
+    display: none;
+  }
+
+  .toast {
+    bottom: 28px;
+    left: calc(50% + var(--sidebar-width) / 2);
+  }
+}

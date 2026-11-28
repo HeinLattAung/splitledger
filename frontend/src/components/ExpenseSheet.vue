@@ -431,7 +431,7 @@ const subtitle = computed(() => {
   width: 22px;
   height: 22px;
   margin: 0;
-  accent-color: var(--plum);
+  accent-color: var(--primary);
 }
 .share-row__name {
   font-size: 16px;

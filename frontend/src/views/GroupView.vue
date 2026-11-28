@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { ApiError, api, newIdempotencyKey } from '../api/client'
+import { ApiError, api } from '../api/client'
 import type { Expense, GroupBalances, GroupDetail, SuggestedTransfer } from '../api/types'
 import { auth } from '../auth'
 import AppIcon from '../components/AppIcon.vue'
 import ExpenseSheet from '../components/ExpenseSheet.vue'
 import InviteSheet from '../components/InviteSheet.vue'
 import { icons } from '../components/icons'
-import { dayNumber, monthShort, todayIso } from '../lib/dates'
+import { dayNumber, monthShort } from '../lib/dates'
 import { formatMoney, toCents } from '../lib/money'
 import { avatarColor, groupLook, groupStatus, initial, tileColor } from '../lib/overview'
+import { recordPayments } from '../lib/payments'
 import { showToast } from '../lib/toast'
 
 const props = defineProps<{ id: string }>()
@@ -88,23 +89,10 @@ function paymentText(t: SuggestedTransfer) {
 async function record(t: SuggestedTransfer) {
   recording.value = `${t.fromUserId}-${t.toUserId}`
   try {
-    const settlement = await api.recordSettlement(
-      props.id,
-      { payerId: t.fromUserId, payeeId: t.toUserId, amount: t.amount, settlementDate: todayIso() },
-      newIdempotencyKey(),
+    await recordPayments(
+      [{ groupId: props.id, currency: currency.value, payerId: t.fromUserId, payeeId: t.toUserId, amount: t.amount }],
+      load,
     )
-    await load()
-    showToast({
-      message: `Payment recorded: ${formatMoney(t.amount, currency.value)}.`,
-      actionLabel: 'Undo',
-      action: async () => {
-        await api.deleteSettlement(props.id, settlement.id)
-        await load()
-        showToast({ message: 'Payment undone.' })
-      },
-    })
-  } catch (e) {
-    showToast({ message: e instanceof ApiError ? e.message : 'Could not record the payment.' })
   } finally {
     recording.value = null
   }
@@ -318,17 +306,17 @@ function paidLine(e: Expense) {
 .person__bar > span:first-child {
   display: flex;
   justify-content: flex-end;
-  border-right: 2px solid #d8d1e5;
+  border-right: 2px solid var(--bar-axis);
 }
 .person__owe {
   height: 8px;
   border-radius: 4px 0 0 4px;
-  background: #f08a4b;
+  background: var(--bar-owe);
 }
 .person__owed {
   height: 8px;
   border-radius: 0 4px 4px 0;
-  background: #3cb371;
+  background: var(--bar-owed);
   display: block;
 }
 .person__owe {
@@ -342,7 +330,7 @@ function paidLine(e: Expense) {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 10px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 16px;
   padding: 10px 10px 10px 14px;
 }

@@ -142,21 +142,23 @@ function choose(groupId: string | null) {
   padding: 0 16px;
   border-radius: 20px;
   border: 0;
-  background: #fff;
+  /* Chips sit on the marigold header, so they use header colours in both themes. */
+  background: var(--hero-chip);
+  color: var(--on-hero);
   font-size: 15px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
 }
 .chip[aria-pressed='true'] {
-  background: var(--plum);
-  color: #fff;
+  background: var(--hero-control);
+  color: var(--on-hero-control);
   font-weight: 600;
 }
 .day-label {
   font-size: 15px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .activity-row {
   cursor: default;
@@ -170,6 +172,6 @@ function choose(groupId: string | null) {
 }
 .activity-row__time {
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 </style>

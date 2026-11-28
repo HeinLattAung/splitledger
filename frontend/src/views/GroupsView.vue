@@ -107,9 +107,9 @@ function onCreated(group: GroupDetail) {
   width: 44px;
   height: 44px;
   border-radius: 22px;
-  border: 3px solid #fff;
-  background: var(--lilac);
-  color: #fff;
+  border: 3px solid var(--surface);
+  background: var(--accent);
+  color: var(--on-accent);
   display: grid;
   place-items: center;
   font-weight: 700;
@@ -122,6 +122,6 @@ function onCreated(group: GroupDetail) {
   font-weight: 500;
 }
 .chevron {
-  color: #b3abc4;
+  color: var(--icon-faint);
 }
 </style>

@@ -5,11 +5,13 @@ import { ApiError, api } from '../api/client'
 import type { Expense } from '../api/types'
 import { auth } from '../auth'
 import AppIcon from '../components/AppIcon.vue'
+import SegmentedControl from '../components/SegmentedControl.vue'
 import { icons } from '../components/icons'
 import { addDays, monthLong, startOfWeek, toIso, todayIso, weekdayShort } from '../lib/dates'
 import { loadOverview, type GroupEntry } from '../lib/loadOverview'
 import { formatMoney, formatTotals, fromCents, parseAmount, toCents } from '../lib/money'
 import { initial, tileColor, totals } from '../lib/overview'
+import { setTheme, themeChoice, type ThemeChoice } from '../lib/theme'
 import { monthCells, myDailyShares, myItemsOn, sumRange, weekTotals } from '../lib/spending'
 
 const router = useRouter()
@@ -20,7 +22,18 @@ const today = new Date()
 const entries = ref<GroupEntry[] | null>(null)
 const expenses = ref<(Expense & { groupName: string })[]>([])
 const error = ref('')
-const period = ref<'day' | 'week' | 'month'>('week')
+const PERIODS = [
+  { value: 'day', label: 'Day' },
+  { value: 'week', label: 'Week' },
+  { value: 'month', label: 'Month' },
+] as const
+const period = ref<(typeof PERIODS)[number]['value']>('week')
+
+const THEMES: { value: ThemeChoice; label: string }[] = [
+  { value: 'system', label: 'Automatic' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+]
 
 async function load() {
   error.value = ''
@@ -81,10 +94,10 @@ const subline = computed(() => {
 })
 
 function heat(cents: number) {
-  if (cents === 0) return '#f1edf8'
-  if (cents < 1500) return '#ffe7a8'
-  if (cents < 3000) return 'var(--marigold)'
-  return '#e08a00'
+  if (cents === 0) return 'var(--track)'
+  if (cents < 1500) return 'var(--heat-1)'
+  if (cents < 3000) return 'var(--heat-2)'
+  return 'var(--heat-3)'
 }
 
 // ---- monthly budget (kept on this device until the API stores it) ----
@@ -159,17 +172,7 @@ function signOut() {
           <AppIcon :path="icons.logout" :size="22" />
         </button>
       </div>
-      <div class="segmented" role="group" aria-label="Show spending for">
-        <button
-          v-for="p in ['day', 'week', 'month'] as const"
-          :key="p"
-          type="button"
-          :aria-pressed="period === p"
-          @click="period = p"
-        >
-          {{ p === 'day' ? 'Day' : p === 'week' ? 'Week' : 'Month' }}
-        </button>
-      </div>
+      <SegmentedControl v-model="period" :options="PERIODS" label="Show spending for" />
     </header>
 
     <p v-if="error" class="note note--warn error-banner" role="alert">{{ error }}</p>
@@ -318,11 +321,32 @@ function signOut() {
           </div>
         </div>
       </section>
+
+      <section class="section appearance" aria-labelledby="appearance">
+        <h2 id="appearance" class="spending__headline">Appearance</h2>
+        <SegmentedControl
+          :model-value="themeChoice"
+          :options="THEMES"
+          label="Colour theme"
+          class="appearance__control"
+          @update:model-value="setTheme"
+        />
+        <p class="section__hint">Automatic follows your device's light or dark setting.</p>
+      </section>
     </template>
   </main>
 </template>
 
 <style scoped>
+.appearance {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.appearance__control {
+  max-width: 420px;
+  background: var(--surface-sunken);
+}
 .profile-head {
   display: flex;
   align-items: center;
@@ -332,9 +356,9 @@ function signOut() {
   width: 60px;
   height: 60px;
   border-radius: 30px;
-  background: var(--lilac);
-  border: 3px solid #fff;
-  color: #fff;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  color: var(--on-accent);
   display: grid;
   place-items: center;
   font-size: 24px;
@@ -353,26 +377,6 @@ function signOut() {
   margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.segmented {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  padding: 4px;
-  border-radius: 22px;
-  background: #fff;
-}
-.segmented button {
-  min-height: 40px;
-  border: 0;
-  border-radius: 18px;
-  background: transparent;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.segmented button[aria-pressed='true'] {
-  background: var(--plum);
-  color: #fff;
 }
 .spending {
   display: flex;
@@ -417,10 +421,10 @@ function signOut() {
   max-width: 30px;
   min-height: 4px;
   border-radius: 10px 10px 4px 4px;
-  background: var(--plum);
+  background: var(--primary);
 }
 .chart__bar--today {
-  background: var(--marigold);
+  background: var(--sun);
 }
 .chart__label {
   font-size: 12px;
@@ -446,7 +450,7 @@ function signOut() {
   text-align: center;
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .calendar__day {
   height: 38px;
@@ -457,12 +461,12 @@ function signOut() {
   font-weight: 500;
 }
 .calendar__day--today {
-  border: 3px solid var(--plum);
+  border: 3px solid var(--text);
   font-weight: 700;
 }
 .calendar__day--future {
   border: 2px dashed var(--field-line);
-  color: var(--muted-light);
+  color: var(--text-faint);
 }
 .money {
   display: flex;
@@ -472,7 +476,7 @@ function signOut() {
 .budget {
   padding: 16px;
   border-radius: 20px;
-  background: var(--marigold-soft);
+  background: var(--sun-soft);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -497,14 +501,14 @@ function signOut() {
 .budget__bar {
   height: 14px;
   border-radius: 7px;
-  background: #fff;
+  background: var(--surface);
   overflow: hidden;
 }
 .budget__bar span {
   display: block;
   height: 100%;
   border-radius: 7px;
-  background: var(--plum);
+  background: var(--primary);
 }
 .budget__numbers {
   display: flex;
@@ -542,12 +546,12 @@ function signOut() {
 .where__track {
   height: 6px;
   border-radius: 3px;
-  background: #f1edf8;
+  background: var(--track);
 }
 .where__track span {
   display: block;
   height: 6px;
   border-radius: 3px;
-  background: var(--plum);
+  background: var(--primary);
 }
 </style>

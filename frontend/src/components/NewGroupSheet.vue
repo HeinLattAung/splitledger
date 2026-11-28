@@ -97,20 +97,20 @@ async function create() {
   padding: 10px 4px;
   border: 2px solid var(--field-line);
   border-radius: var(--radius-control);
-  background: #fff;
+  background: var(--surface);
   font: inherit;
   font-size: 13px;
   font-weight: 500;
-  color: var(--plum);
+  color: var(--text);
   cursor: pointer;
 }
 .icons__choice[aria-pressed='true'] {
-  border-color: var(--plum);
-  background: var(--marigold-soft);
+  border-color: var(--text);
+  background: var(--sun-soft);
   font-weight: 600;
 }
 .icons__choice:focus-visible {
-  outline: 3px solid var(--lilac);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 </style>

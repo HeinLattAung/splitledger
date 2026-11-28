@@ -1,0 +1,123 @@
+/*
+ * Design tokens for the "Sunny" look. Components use the semantic names below, never raw colours,
+ * so the light and dark themes only differ here. The theme is set on <html data-theme="..."> by
+ * src/lib/theme.ts (and an inline script in index.html, so the page never flashes the wrong theme).
+ */
+
+:root {
+  /* Surfaces */
+  --bg: #f4f0fa;
+  --surface: #ffffff;
+  --surface-sunken: #f4f0fa;
+  --line: #efeaf5;
+  --field: #fbf9fe;
+  --field-line: #e6e0f0;
+  --track: #f1edf8;
+
+  /* Text */
+  --text: #2d1e4f;
+  --text-muted: #6b6280;
+  --text-faint: #8a82a0;
+  --icon-faint: #b3abc4;
+
+  /* Brand and actions */
+  --hero: #ffc23d;
+  --on-hero: #2d1e4f;
+  --on-hero-muted: #4a3f63;
+  /* Selected or primary controls on the header: dark plum in both themes, never yellow on yellow. */
+  --hero-control: #2d1e4f;
+  --on-hero-control: #ffffff;
+  --hero-chip: rgba(45, 30, 79, 0.1);
+  --sun: #ffc23d;
+  --sun-soft: #fff6df;
+  --primary: #2d1e4f;
+  --on-primary: #ffffff;
+  --accent: #7b5cd6;
+  --on-accent: #ffffff;
+
+  /* Money */
+  --owed: #147a40;
+  --owe: #c2410c;
+  --owed-soft: #ddf3e4;
+  --owe-soft: #ffe4d2;
+  --owe-line: #f3c9b3;
+  --bar-owed: #3cb371;
+  --bar-owe: #f08a4b;
+  --bar-axis: #d8d1e5;
+
+  /* Spending calendar, from no spending to a lot */
+  --heat-1: #ffe7a8;
+  --heat-2: #ffc23d;
+  --heat-3: #e08a00;
+
+  /* Group and avatar tiles */
+  --tile-pink: #ffe0e6;
+  --tile-mint: #ddf3e4;
+  --tile-blue: #dce6ff;
+  --tile-violet: #e7def6;
+  --tile-sun: #fff0bf;
+
+  /* Overlays */
+  --backdrop: rgba(45, 30, 79, 0.35);
+  --toast: #2d1e4f;
+  --on-toast: #ffffff;
+
+  /* Shape and size */
+  --radius-sheet: 32px;
+  --radius-card: 20px;
+  --radius-control: 16px;
+  --tabbar-height: 84px;
+  --sidebar-width: 232px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0f0a1c;
+  --surface: #1a1330;
+  --surface-sunken: #241b3d;
+  --line: #2c2347;
+  --field: #201838;
+  --field-line: #3a2f5a;
+  --track: #2c2347;
+
+  --text: #f2edfb;
+  --text-muted: #b4aacb;
+  --text-faint: #8f85a8;
+  --icon-faint: #6f6690;
+
+  /* The marigold header stays: it is the app's signature, with dark text on it in both themes. */
+  --hero: #f0b232;
+  --on-hero: #2d1e4f;
+  --sun: #ffc23d;
+  --sun-soft: #2b2213;
+  --primary: #ffc23d;
+  --on-primary: #2d1e4f;
+  --accent: #a993f0;
+  --on-accent: #1a1330;
+
+  --owed: #5ed394;
+  --owe: #ff9466;
+  --owed-soft: #173826;
+  --owe-soft: #3d2116;
+  --owe-line: #6b3520;
+  --bar-owed: #3cb371;
+  --bar-owe: #f08a4b;
+  --bar-axis: #3a2f5a;
+
+  --heat-1: #5a4415;
+  --heat-2: #b9861f;
+  --heat-3: #ffc23d;
+
+  --tile-pink: #4a2433;
+  --tile-mint: #1d3a2a;
+  --tile-blue: #1f2b4d;
+  --tile-violet: #2e2550;
+  --tile-sun: #3d3215;
+
+  --backdrop: rgba(0, 0, 0, 0.6);
+  --toast: #f2edfb;
+  --on-toast: #1a1330;
+
+  color-scheme: dark;
+}

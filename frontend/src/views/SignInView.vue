@@ -130,7 +130,8 @@ async function submit() {
 <style scoped>
 .signin {
   min-height: 100dvh;
-  background: var(--marigold);
+  background: var(--hero);
+  color: var(--on-hero);
   display: flex;
   flex-direction: column;
 }
@@ -155,7 +156,8 @@ async function submit() {
   grid-template-columns: 34px 1fr auto;
   align-items: center;
   gap: 10px;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   border-radius: 16px;
   padding: 10px 12px;
   font-size: 15px;
@@ -177,7 +179,8 @@ async function submit() {
 }
 .signin__form {
   margin-top: auto;
-  background: #fff;
+  background: var(--surface);
+  color: var(--text);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   padding: 26px 24px 32px;
   display: flex;
@@ -204,7 +207,7 @@ async function submit() {
   border: 0;
   border-radius: 12px;
   background: transparent;
-  color: var(--lilac);
+  color: var(--accent);
   font: inherit;
   font-size: 15px;
   font-weight: 600;
@@ -214,13 +217,13 @@ async function submit() {
   background: var(--field-line);
 }
 .password__toggle:focus-visible {
-  outline: 3px solid var(--lilac);
+  outline: 3px solid var(--accent);
   outline-offset: 0;
 }
 .signin__switch {
   text-align: center;
   font-size: 15px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 .signin__switch .btn--link {
   min-height: 0;
