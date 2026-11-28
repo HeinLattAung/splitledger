@@ -13,6 +13,7 @@ const form = reactive({ fullName: '', email: '', password: '', defaultCurrency: 
 const errors = reactive<Record<string, string>>({})
 const formError = ref(route.query.expired ? 'Your session ended. Log in again to carry on.' : '')
 const busy = ref(false)
+const showPassword = ref(false)
 
 const isRegister = computed(() => mode.value === 'register')
 
@@ -80,13 +81,26 @@ async function submit() {
       </div>
       <div class="field">
         <label for="si-password">Password</label>
-        <input
-          id="si-password"
-          v-model="form.password"
-          class="input"
-          type="password"
-          :autocomplete="isRegister ? 'new-password' : 'current-password'"
-        />
+        <div class="password">
+          <input
+            id="si-password"
+            v-model="form.password"
+            class="input password__input"
+            :type="showPassword ? 'text' : 'password'"
+            :autocomplete="isRegister ? 'new-password' : 'current-password'"
+            autocapitalize="off"
+            spellcheck="false"
+          />
+          <button
+            type="button"
+            class="password__toggle"
+            aria-controls="si-password"
+            :aria-label="showPassword ? 'Hide password' : 'Show password'"
+            @click="showPassword = !showPassword"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </div>
         <span v-if="isRegister && !errors.password" class="section__hint">At least 8 characters</span>
         <span v-if="errors.password" class="field__error">Password {{ errors.password }}</span>
       </div>
@@ -130,6 +144,15 @@ async function submit() {
   padding: 26px 24px 32px; display: flex; flex-direction: column; gap: 14px;
 }
 .signin__form h2 { font-size: 22px; font-weight: 700; }
+.password { position: relative; }
+.password__input { padding-right: 76px; }
+.password__toggle {
+  position: absolute; top: 5px; right: 5px; bottom: 5px; min-width: 62px; padding: 0 12px;
+  border: 0; border-radius: 12px; background: transparent; color: var(--lilac);
+  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+}
+.password__toggle:hover { background: var(--field-line); }
+.password__toggle:focus-visible { outline: 3px solid var(--lilac); outline-offset: 0; }
 .signin__switch { text-align: center; font-size: 15px; color: var(--muted); }
 .signin__switch .btn--link { min-height: 0; font-size: 15px; font-weight: 600; }
 </style>
