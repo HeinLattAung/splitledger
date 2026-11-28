@@ -37,7 +37,7 @@ class FlywayMigrationIT extends AbstractPostgresIT {
         List<Map<String, Object>> history = jdbc.queryForList(
                 "select version, success from flyway_schema_history where version is not null order by installed_rank");
 
-        assertThat(history).extracting(row -> row.get("version")).containsExactly("1", "2", "3", "4");
+        assertThat(history).extracting(row -> row.get("version")).containsExactly("1", "2", "3", "4", "5");
         assertThat(history).allSatisfy(row -> assertThat(row.get("success")).isEqualTo(true));
     }
 
@@ -47,7 +47,7 @@ class FlywayMigrationIT extends AbstractPostgresIT {
                 "select table_name from information_schema.tables where table_schema = 'public'", String.class);
 
         assertThat(tables).contains("users", "expense_groups", "group_members", "expenses",
-                "expense_splits", "settlements", "outbox_events", "flyway_schema_history");
+                "expense_splits", "settlements", "outbox_events", "group_invites", "flyway_schema_history");
     }
 
     @Test

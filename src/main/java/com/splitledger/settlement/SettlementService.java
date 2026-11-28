@@ -12,6 +12,7 @@ import com.splitledger.group.ExpenseGroup;
 import com.splitledger.group.ExpenseGroupRepository;
 import com.splitledger.group.GroupMember;
 import com.splitledger.group.GroupMemberRepository;
+import com.splitledger.group.GroupRole;
 import com.splitledger.outbox.OutboxEventRecorder;
 import com.splitledger.outbox.OutboxEventType;
 import com.splitledger.settlement.dto.CreateSettlementRequest;
@@ -65,8 +66,36 @@ public class SettlementService {
                 caller);
         Settlement saved = settlementRepository.saveAndFlush(settlement);
         SettlementResponse response = SettlementResponse.from(saved);
-        outbox.record(OutboxEventType.SETTLEMENT_RECORDED, saved.getId(), response);
+        outbox.record(OutboxEventType.SETTLEMENT_RECORDED, groupId, callerId, saved.getId(), response);
         return response;
+    }
+
+    /**
+     * Undoes a recorded payment. Allowed for whoever recorded it, the payer, the payee and
+     * group owners. Balances update immediately because they are computed from what remains.
+     */
+    @Transactional
+    public void deleteSettlement(UUID callerId, UUID groupId, UUID settlementId) {
+        findGroup(groupId);
+        GroupMember membership = memberRepository.findByGroupIdAndUserId(groupId, callerId)
+                .orElseThrow(() -> new ForbiddenException("You are not a member of this group."));
+        Settlement settlement = settlementRepository.findById(settlementId)
+                .filter(s -> s.getGroup().getId().equals(groupId))
+                .orElseThrow(() -> new ResourceNotFoundException("Payment not found."));
+
+        boolean allowed = membership.getRole() == GroupRole.OWNER
+                || callerId.equals(settlement.getCreatedBy().getId())
+                || callerId.equals(settlement.getPayer().getId())
+                || callerId.equals(settlement.getPayee().getId());
+        if (!allowed) {
+            throw new ForbiddenException(
+                    "Only the people in this payment, whoever recorded it, or a group owner can undo it.");
+        }
+
+        SettlementResponse snapshot = SettlementResponse.from(settlement);
+        settlementRepository.delete(settlement);
+        settlementRepository.flush();
+        outbox.record(OutboxEventType.SETTLEMENT_DELETED, groupId, callerId, settlementId, snapshot);
     }
 
     @Transactional(readOnly = true)

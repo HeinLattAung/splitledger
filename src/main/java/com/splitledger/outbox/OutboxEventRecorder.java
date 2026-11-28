@@ -25,9 +25,15 @@ public class OutboxEventRecorder {
         this.jsonMapper = jsonMapper;
     }
 
+    /**
+     * @param groupId     the group it happened in (shown in that group's activity feed)
+     * @param actorId     the user who did it
+     * @param aggregateId the expense, settlement or membership it is about
+     * @param payload     serialized to JSON as the event body
+     */
     @Transactional(propagation = Propagation.MANDATORY)
-    public OutboxEvent record(OutboxEventType type, UUID aggregateId, Object payload) {
+    public OutboxEvent record(OutboxEventType type, UUID groupId, UUID actorId, UUID aggregateId, Object payload) {
         String json = jsonMapper.writeValueAsString(payload);
-        return repository.save(new OutboxEvent(type, aggregateId, json));
+        return repository.save(new OutboxEvent(type, groupId, actorId, aggregateId, json));
     }
 }

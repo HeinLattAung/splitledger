@@ -47,10 +47,11 @@ class TransactionRollbackIT extends AbstractPostgresIT {
     /** Writes an outbox row whose event_type exceeds VARCHAR(50), so PostgreSQL rejects the INSERT. */
     private void makeOutboxInsertViolateAConstraint() {
         doAnswer(invocation -> {
-            OutboxEvent event = new OutboxEvent(invocation.getArgument(0), invocation.getArgument(1), "{}");
+            OutboxEvent event = new OutboxEvent(invocation.getArgument(0), invocation.getArgument(1),
+                    invocation.getArgument(2), invocation.getArgument(3), "{}");
             ReflectionTestUtils.setField(event, "eventType", "X".repeat(60));
             return outboxRepository.saveAndFlush(event);
-        }).when(spy()).record(any(OutboxEventType.class), any(UUID.class), any());
+        }).when(spy()).record(any(OutboxEventType.class), any(UUID.class), any(UUID.class), any(UUID.class), any());
     }
 
     @Test
@@ -98,7 +99,7 @@ class TransactionRollbackIT extends AbstractPostgresIT {
         doAnswer(invocation -> {
             invocation.callRealMethod(); // the outbox row is written...
             throw new IllegalStateException("simulated crash after all inserts"); // ...then the method fails
-        }).when(spy()).record(any(OutboxEventType.class), any(UUID.class), any());
+        }).when(spy()).record(any(OutboxEventType.class), any(UUID.class), any(UUID.class), any(UUID.class), any());
         long outboxBefore = count("select count(*) from outbox_events");
 
         Response response = post("/api/groups/" + groupId + "/expenses", alice.token(), Map.of(

@@ -85,6 +85,22 @@ public abstract class AbstractPostgresIT {
                         response.bodyTo(JsonNode.class)));
     }
 
+    protected Response put(String path, String token, Object body) {
+        return client().put().uri(path)
+                .headers(h -> h.setBearerAuth(token))
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(body)
+                .exchange((request, response) -> new Response(response.getStatusCode().value(),
+                        response.bodyTo(JsonNode.class)));
+    }
+
+    protected Response delete(String path, String token) {
+        return client().delete().uri(path)
+                .headers(h -> h.setBearerAuth(token))
+                .exchange((request, response) -> new Response(response.getStatusCode().value(),
+                        response.bodyTo(JsonNode.class)));
+    }
+
     protected Response get(String path, String token) {
         return client().get().uri(path)
                 .headers(h -> h.setBearerAuth(token))

@@ -3,6 +3,7 @@ package com.splitledger.expense;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -33,9 +34,13 @@ import com.splitledger.group.ExpenseGroupRepository;
 import com.splitledger.group.GroupMember;
 import com.splitledger.group.GroupMemberRepository;
 import com.splitledger.group.GroupRole;
+import com.splitledger.expense.dto.UpdateExpenseRequest;
 import com.splitledger.outbox.OutboxEventRecorder;
 import com.splitledger.outbox.OutboxEventType;
 import com.splitledger.user.User;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.LockModeType;
 
 @ExtendWith(MockitoExtension.class)
 class ExpenseServiceTest {
@@ -50,6 +55,8 @@ class ExpenseServiceTest {
     private GroupMemberRepository memberRepository;
     @Mock
     private OutboxEventRecorder outbox;
+    @Mock
+    private EntityManager entityManager;
     @InjectMocks
     private ExpenseService expenseService;
 
@@ -170,7 +177,7 @@ class ExpenseServiceTest {
         ExpenseResponse response = expenseService.createExpense(alice.getId(), group.getId(),
                 equal("90.00", alice.getId(), null));
 
-        verify(outbox).record(OutboxEventType.EXPENSE_CREATED, response.id(), response);
+        verify(outbox).record(OutboxEventType.EXPENSE_CREATED, group.getId(), alice.getId(), response.id(), response);
     }
 
     @Test
@@ -281,6 +288,120 @@ class ExpenseServiceTest {
 
         assertThat(expenses).singleElement()
                 .satisfies(e -> assertThat(e.splits()).hasSize(2));
+    }
+
+    // --- edit and delete ---
+
+    /** Bob added and paid 90.00 split equally; stored at version 3. */
+    private Expense existingExpenseByBob() {
+        Expense expense = withId(new Expense(group, bob, bob, "Dinner", new BigDecimal("90.00"), "USD", DATE));
+        expense.addSplit(alice, new BigDecimal("30.00"));
+        expense.addSplit(bob, new BigDecimal("30.00"));
+        expense.addSplit(carol, new BigDecimal("30.00"));
+        ReflectionTestUtils.setField(expense, "version", 3L);
+        when(expenseRepository.findById(expense.getId())).thenReturn(Optional.of(expense));
+        return expense;
+    }
+
+    private static UpdateExpenseRequest exactUpdate(long version, UUID paidBy, ExactSplitRequest... splits) {
+        return new UpdateExpenseRequest(version, "Dinner and drinks", new BigDecimal("120.00"), DATE, paidBy,
+                SplitType.EXACT, null, List.of(splits));
+    }
+
+    @Test
+    void payerCanEditAndTheOldSplitsAreReplaced() {
+        givenGroupWithThreeMembers();
+        Expense expense = existingExpenseByBob();
+        when(expenseRepository.saveAndFlush(expense)).thenReturn(expense);
+
+        ExpenseResponse updated = expenseService.updateExpense(bob.getId(), group.getId(), expense.getId(),
+                exactUpdate(3, bob.getId(),
+                        new ExactSplitRequest(alice.getId(), new BigDecimal("60.00")),
+                        new ExactSplitRequest(bob.getId(), new BigDecimal("60.00"))));
+
+        assertThat(updated.description()).isEqualTo("Dinner and drinks");
+        assertThat(updated.totalAmount()).isEqualByComparingTo("120.00");
+        assertThat(updated.splits()).hasSize(2);
+        assertThat(shareOf(updated, alice)).isEqualByComparingTo("60.00");
+        verify(entityManager).lock(expense, LockModeType.PESSIMISTIC_FORCE_INCREMENT);
+
+        ArgumentCaptor<Object> payload = ArgumentCaptor.forClass(Object.class);
+        verify(outbox).record(eq(OutboxEventType.EXPENSE_UPDATED), eq(group.getId()), eq(bob.getId()),
+                eq(expense.getId()), payload.capture());
+        ExpenseService.ExpenseChange change = (ExpenseService.ExpenseChange) payload.getValue();
+        assertThat(change.before().totalAmount()).isEqualByComparingTo("90.00");
+        assertThat(change.before().splits()).hasSize(3);
+        assertThat(change.after().totalAmount()).isEqualByComparingTo("120.00");
+    }
+
+    @Test
+    void editWithAStaleVersionIsRejectedAndNothingChanges() {
+        givenGroupWithThreeMembers();
+        Expense expense = existingExpenseByBob();
+
+        assertThatThrownBy(() -> expenseService.updateExpense(bob.getId(), group.getId(), expense.getId(),
+                exactUpdate(2, bob.getId(), new ExactSplitRequest(bob.getId(), new BigDecimal("120.00")))))
+                .isInstanceOf(org.springframework.orm.ObjectOptimisticLockingFailureException.class);
+        assertThat(expense.getAmount()).isEqualByComparingTo("90.00");
+        assertThat(expense.getSplits()).hasSize(3);
+        verify(expenseRepository, never()).saveAndFlush(any());
+        verifyNoInteractions(outbox);
+    }
+
+    @Test
+    void memberWhoNeitherAddedNorPaidCannotEdit() {
+        givenGroupWithThreeMembers();
+        Expense expense = existingExpenseByBob();
+        when(memberRepository.findByGroupIdAndUserId(group.getId(), carol.getId()))
+                .thenReturn(Optional.of(new GroupMember(group, carol, GroupRole.MEMBER)));
+
+        assertThatThrownBy(() -> expenseService.updateExpense(carol.getId(), group.getId(), expense.getId(),
+                exactUpdate(3, bob.getId(), new ExactSplitRequest(bob.getId(), new BigDecimal("120.00")))))
+                .isInstanceOf(ForbiddenException.class);
+        verify(expenseRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void ownerCanDeleteSomeoneElsesExpense() {
+        when(groupRepository.findById(group.getId())).thenReturn(Optional.of(group));
+        when(memberRepository.existsByGroupIdAndUserId(group.getId(), alice.getId())).thenReturn(true);
+        when(memberRepository.findByGroupIdAndUserId(group.getId(), alice.getId()))
+                .thenReturn(Optional.of(new GroupMember(group, alice, GroupRole.OWNER)));
+        Expense expense = existingExpenseByBob();
+
+        expenseService.deleteExpense(alice.getId(), group.getId(), expense.getId());
+
+        verify(expenseRepository).delete(expense);
+        ArgumentCaptor<Object> payload = ArgumentCaptor.forClass(Object.class);
+        verify(outbox).record(eq(OutboxEventType.EXPENSE_DELETED), eq(group.getId()), eq(alice.getId()),
+                eq(expense.getId()), payload.capture());
+        assertThat(((ExpenseResponse) payload.getValue()).description()).isEqualTo("Dinner");
+    }
+
+    @Test
+    void memberWhoNeitherAddedNorPaidCannotDelete() {
+        when(groupRepository.findById(group.getId())).thenReturn(Optional.of(group));
+        when(memberRepository.existsByGroupIdAndUserId(group.getId(), carol.getId())).thenReturn(true);
+        when(memberRepository.findByGroupIdAndUserId(group.getId(), carol.getId()))
+                .thenReturn(Optional.of(new GroupMember(group, carol, GroupRole.MEMBER)));
+        Expense expense = existingExpenseByBob();
+
+        assertThatThrownBy(() -> expenseService.deleteExpense(carol.getId(), group.getId(), expense.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        verify(expenseRepository, never()).delete(any(Expense.class));
+        verifyNoInteractions(outbox);
+    }
+
+    @Test
+    void expenseFromAnotherGroupIsNotFound() {
+        when(groupRepository.findById(group.getId())).thenReturn(Optional.of(group));
+        when(memberRepository.existsByGroupIdAndUserId(group.getId(), alice.getId())).thenReturn(true);
+        ExpenseGroup otherGroup = withId(new ExpenseGroup("Other", null, "USD", alice));
+        Expense foreign = withId(new Expense(otherGroup, alice, alice, "Elsewhere", new BigDecimal("5.00"), "USD", DATE));
+        when(expenseRepository.findById(foreign.getId())).thenReturn(Optional.of(foreign));
+
+        assertThatThrownBy(() -> expenseService.deleteExpense(alice.getId(), group.getId(), foreign.getId()))
+                .isInstanceOf(ResourceNotFoundException.class);
     }
 
     private static <T> T withId(T entity) {

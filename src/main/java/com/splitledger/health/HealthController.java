@@ -13,11 +13,14 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+
 /**
  * Liveness/readiness check for the API and its PostgreSQL connection.
  */
 @RestController
 @RequestMapping("/api/health")
+@SecurityRequirements // public: no token needed
 public class HealthController {
 
     private static final Logger log = LoggerFactory.getLogger(HealthController.class);

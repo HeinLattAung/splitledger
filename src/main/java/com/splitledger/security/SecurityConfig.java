@@ -34,6 +34,10 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login").permitAll()
+                        // Interactive API docs (springdoc): the pages themselves are public;
+                        // calls made from them still need a token, set with "Authorize".
+                        .requestMatchers(HttpMethod.GET, "/v3/api-docs", "/v3/api-docs/**",
+                                "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         // Lets Spring's error page render instead of masking errors as 401.
                         .requestMatchers("/error").permitAll()
                         .requestMatchers("/api/**").authenticated()

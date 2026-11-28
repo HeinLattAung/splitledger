@@ -1,8 +1,10 @@
 package com.splitledger.outbox;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,4 +27,27 @@ public interface OutboxEventRepository extends JpaRepository<OutboxEvent, UUID> 
     List<OutboxEvent> claimPendingBatch(@Param("limit") int limit);
 
     List<OutboxEvent> findByAggregateTypeAndAggregateId(String aggregateType, UUID aggregateId);
+
+    /** A group's newest events first (first page of its activity feed). */
+    @Query("""
+            select e from OutboxEvent e
+            where e.groupId = :groupId
+            order by e.createdAt desc, e.id desc
+            """)
+    List<OutboxEvent> findGroupActivity(@Param("groupId") UUID groupId, Limit limit);
+
+    /**
+     * The next page: events strictly older than the cursor event. Comparing (created_at, id)
+     * instead of an offset keeps pages stable while new events arrive.
+     */
+    @Query("""
+            select e from OutboxEvent e
+            where e.groupId = :groupId
+              and (e.createdAt < :createdAt or (e.createdAt = :createdAt and e.id < :id))
+            order by e.createdAt desc, e.id desc
+            """)
+    List<OutboxEvent> findGroupActivityBefore(@Param("groupId") UUID groupId,
+                                              @Param("createdAt") Instant createdAt,
+                                              @Param("id") UUID id,
+                                              Limit limit);
 }

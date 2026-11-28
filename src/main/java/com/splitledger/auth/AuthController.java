@@ -11,10 +11,12 @@ import com.splitledger.auth.dto.AuthResponse;
 import com.splitledger.auth.dto.LoginRequest;
 import com.splitledger.auth.dto.RegisterRequest;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/auth")
+@SecurityRequirements // public: no token needed
 public class AuthController {
 
     private final AuthService authService;

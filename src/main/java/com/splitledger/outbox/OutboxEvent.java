@@ -35,6 +35,14 @@ public class OutboxEvent {
     @Column(name = "event_type", nullable = false, updatable = false, length = 50)
     private String eventType;
 
+    /** The group the event happened in; drives the group's activity feed. */
+    @Column(name = "group_id", updatable = false)
+    private UUID groupId;
+
+    /** The user who caused the event. */
+    @Column(name = "actor_id", updatable = false)
+    private UUID actorId;
+
     /** JSON document stored in a JSONB column. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "payload", nullable = false, updatable = false, columnDefinition = "jsonb")
@@ -61,13 +69,20 @@ public class OutboxEvent {
         // for JPA
     }
 
-    public OutboxEvent(OutboxEventType type, UUID aggregateId, String payload) {
+    public OutboxEvent(OutboxEventType type, UUID groupId, UUID actorId, UUID aggregateId, String payload) {
         this.aggregateType = type.aggregateType();
         this.aggregateId = aggregateId;
         this.eventType = type.name();
+        this.groupId = groupId;
+        this.actorId = actorId;
         this.payload = payload;
         this.status = OutboxStatus.PENDING;
         this.retryCount = 0;
+    }
+
+    /** An event not tied to a group or actor (it won't appear in any activity feed). */
+    public OutboxEvent(OutboxEventType type, UUID aggregateId, String payload) {
+        this(type, null, null, aggregateId, payload);
     }
 
     void markProcessed(Instant now) {
@@ -100,6 +115,14 @@ public class OutboxEvent {
 
     public String getEventType() {
         return eventType;
+    }
+
+    public UUID getGroupId() {
+        return groupId;
+    }
+
+    public UUID getActorId() {
+        return actorId;
     }
 
     public String getPayload() {

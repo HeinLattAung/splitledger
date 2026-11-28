@@ -30,10 +30,14 @@ class OutboxEventRecorderTest {
     void savesPendingEventWithJsonPayload() {
         when(repository.save(any(OutboxEvent.class))).thenAnswer(inv -> inv.getArgument(0));
         UUID expenseId = UUID.randomUUID();
+        UUID groupId = UUID.randomUUID();
+        UUID actorId = UUID.randomUUID();
 
-        OutboxEvent event = recorder.record(OutboxEventType.EXPENSE_CREATED, expenseId,
+        OutboxEvent event = recorder.record(OutboxEventType.EXPENSE_CREATED, groupId, actorId, expenseId,
                 new SamplePayload(expenseId, new BigDecimal("33.34"), LocalDate.of(2026, 11, 29)));
 
+        assertThat(event.getGroupId()).isEqualTo(groupId);
+        assertThat(event.getActorId()).isEqualTo(actorId);
         assertThat(event.getStatus()).isEqualTo(OutboxStatus.PENDING);
         assertThat(event.getRetryCount()).isZero();
         assertThat(event.getAggregateType()).isEqualTo("EXPENSE");
@@ -50,7 +54,8 @@ class OutboxEventRecorderTest {
     void settlementEventsUseTheSettlementAggregate() {
         when(repository.save(any(OutboxEvent.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        OutboxEvent event = recorder.record(OutboxEventType.SETTLEMENT_RECORDED, UUID.randomUUID(), "{}");
+        OutboxEvent event = recorder.record(OutboxEventType.SETTLEMENT_RECORDED, UUID.randomUUID(),
+                UUID.randomUUID(), UUID.randomUUID(), "{}");
 
         assertThat(event.getAggregateType()).isEqualTo("SETTLEMENT");
         assertThat(event.getEventType()).isEqualTo("SETTLEMENT_RECORDED");
@@ -58,7 +63,8 @@ class OutboxEventRecorderTest {
 
     @Test
     void refusesToRunOutsideTheCallersTransaction() throws NoSuchMethodException {
-        Method record = OutboxEventRecorder.class.getMethod("record", OutboxEventType.class, UUID.class, Object.class);
+        Method record = OutboxEventRecorder.class.getMethod("record", OutboxEventType.class, UUID.class,
+                UUID.class, UUID.class, Object.class);
 
         assertThat(record.getAnnotation(Transactional.class).propagation()).isEqualTo(Propagation.MANDATORY);
     }

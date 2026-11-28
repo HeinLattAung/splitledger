@@ -3,6 +3,7 @@ package com.splitledger.settlement;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -103,7 +104,7 @@ class SettlementServiceTest {
         SettlementResponse response = settlementService.recordSettlement(alice.getId(), group.getId(),
                 request(bob, alice, "30"));
 
-        verify(outbox).record(OutboxEventType.SETTLEMENT_RECORDED, response.id(), response);
+        verify(outbox).record(OutboxEventType.SETTLEMENT_RECORDED, group.getId(), alice.getId(), response.id(), response);
     }
 
     @Test
@@ -193,6 +194,67 @@ class SettlementServiceTest {
 
         assertThatThrownBy(() -> settlementService.recordSettlement(alice.getId(), missing,
                 request(bob, alice, "10.00")))
+                .isInstanceOf(ResourceNotFoundException.class);
+    }
+
+    // --- undo a payment ---
+
+    /** Bob paid Alice 30.00; Bob recorded it. */
+    private Settlement existingSettlement() {
+        Settlement settlement = withId(new Settlement(group, bob, alice, new BigDecimal("30.00"), "EUR",
+                DATE, null, bob));
+        when(settlementRepository.findById(settlement.getId())).thenReturn(Optional.of(settlement));
+        return settlement;
+    }
+
+    @Test
+    void payeeCanUndoAPaymentAndAnEventIsRecorded() {
+        when(groupRepository.findById(group.getId())).thenReturn(Optional.of(group));
+        // Alice is the payee; give her the plain MEMBER role so the payee rule is what allows it.
+        when(memberRepository.findByGroupIdAndUserId(group.getId(), alice.getId()))
+                .thenReturn(Optional.of(new GroupMember(group, alice, GroupRole.MEMBER)));
+        Settlement settlement = existingSettlement();
+
+        settlementService.deleteSettlement(alice.getId(), group.getId(), settlement.getId());
+
+        verify(settlementRepository).delete(settlement);
+        verify(outbox).record(eq(OutboxEventType.SETTLEMENT_DELETED), eq(group.getId()), eq(alice.getId()),
+                eq(settlement.getId()), any(SettlementResponse.class));
+    }
+
+    @Test
+    void memberNotInvolvedInThePaymentCannotUndoIt() {
+        User carol = withId(new User("carol@example.com", "Carol", "hash", "USD"));
+        when(groupRepository.findById(group.getId())).thenReturn(Optional.of(group));
+        when(memberRepository.findByGroupIdAndUserId(group.getId(), carol.getId()))
+                .thenReturn(Optional.of(new GroupMember(group, carol, GroupRole.MEMBER)));
+        Settlement settlement = existingSettlement();
+
+        assertThatThrownBy(() -> settlementService.deleteSettlement(carol.getId(), group.getId(), settlement.getId()))
+                .isInstanceOf(ForbiddenException.class);
+        verify(settlementRepository, never()).delete(any(Settlement.class));
+        verifyNoInteractions(outbox);
+    }
+
+    @Test
+    void nonMemberCannotUndoAPayment() {
+        when(groupRepository.findById(group.getId())).thenReturn(Optional.of(group));
+        when(memberRepository.findByGroupIdAndUserId(group.getId(), outsider.getId())).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> settlementService.deleteSettlement(outsider.getId(), group.getId(), UUID.randomUUID()))
+                .isInstanceOf(ForbiddenException.class);
+    }
+
+    @Test
+    void paymentFromAnotherGroupIsNotFound() {
+        when(groupRepository.findById(group.getId())).thenReturn(Optional.of(group));
+        when(memberRepository.findByGroupIdAndUserId(group.getId(), alice.getId()))
+                .thenReturn(Optional.of(new GroupMember(group, alice, GroupRole.OWNER)));
+        ExpenseGroup other = withId(new ExpenseGroup("Other", null, "EUR", alice));
+        Settlement foreign = withId(new Settlement(other, bob, alice, new BigDecimal("5.00"), "EUR", DATE, null, bob));
+        when(settlementRepository.findById(foreign.getId())).thenReturn(Optional.of(foreign));
+
+        assertThatThrownBy(() -> settlementService.deleteSettlement(alice.getId(), group.getId(), foreign.getId()))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 

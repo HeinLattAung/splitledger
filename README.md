@@ -49,17 +49,37 @@ Plain greedy is not always optimal — for balances `−6, −5, −3, +1, +6, +
 - Completing or releasing a key is a Lua compare-and-set, so a request can only ever change its own reservation.
 
 ### Transactional outbox with `FOR UPDATE SKIP LOCKED`
-- `ExpenseService.createExpense` and `SettlementService.recordSettlement` write an `EXPENSE_CREATED` / `SETTLEMENT_RECORDED` row to `outbox_events` **in the same transaction** as the business data. `OutboxEventRecorder` uses `Propagation.MANDATORY`, so it cannot run outside the caller's transaction.
+- Every write records an event in `outbox_events` **in the same transaction** as the business data: `EXPENSE_CREATED`, `EXPENSE_UPDATED`, `EXPENSE_DELETED`, `SETTLEMENT_RECORDED`, `SETTLEMENT_DELETED` and `MEMBER_JOINED`. `OutboxEventRecorder` uses `Propagation.MANDATORY`, so it cannot run outside the caller's transaction.
 - `OutboxPoller` (`@Scheduled`, configurable) claims batches with `SELECT … FOR UPDATE SKIP LOCKED`, hands each event to an `OutboxEventPublisher`, and marks it `PROCESSED`. A failed publish increments `retry_count` and records `last_error`; after `max-retries` the row becomes `FAILED`.
 - **Why `SKIP LOCKED`:** rows claimed by one instance stay locked until its transaction commits, and other instances' identical queries skip them instead of waiting. Several app instances can poll at once and each gets a different batch. If an instance crashes, its transaction rolls back and the rows become claimable again.
 - Delivery is at-least-once; consumers can drop duplicates by the event id. The included `LoggingOutboxEventPublisher` logs each event — replace it with a real publisher (message broker, webhook, …).
 
+### Editing expenses safely: optimistic locking
+- `PUT /api/groups/{groupId}/expenses/{expenseId}` replaces an expense and its splits; `DELETE` removes it. Only the person who added it, the payer, or a group owner may do either.
+- The client sends the `version` it last read. If the expense changed since, the edit is rejected with `409` instead of silently overwriting someone else's change.
+- `ExpenseService` takes a `PESSIMISTIC_FORCE_INCREMENT` lock right after the version check, so two edits sent at the same moment can't both win: the second waits for the row lock, then fails its version check with `409`. `GroupFeaturesIT` fires two edits in parallel and asserts exactly one `200` and one `409`.
+- A recorded payment can be undone (`DELETE …/settlements/{settlementId}`) by the payer, the payee, whoever recorded it, or a group owner. Balances update immediately, since they are always computed from what remains.
+
+### Invite links
+- An owner creates a link (`POST /api/groups/{groupId}/invites`, valid 1–30 days, default 7); anyone with an account can preview and accept it, joining as `MEMBER`. Owners can revoke a link at any time.
+- The code is 192 bits from `SecureRandom`, returned **once**; only its SHA-256 hash is stored (`group_invites.code_hash`), so a database leak doesn't expose working links.
+- Unknown, expired and revoked codes all return the same `404`, so the API never reveals which codes once existed. Accepting a link for a group you're already in is a no-op.
+
+### Activity feed
+- `GET /api/groups/{groupId}/activity` lists who did what, newest first — expenses added, edited and deleted, payments recorded and undone, members joining.
+- It reads the outbox, which every write already fills inside its own transaction, so the feed can never disagree with the data. V5 added `group_id` and `actor_id` columns (backfilled from older events) and an index for the query.
+- Paging is keyset-based: each page returns `nextBefore`, and the next page continues strictly before that event on `(created_at, id)`, so pages stay stable while new events arrive.
+
+### API documentation
+Interactive docs via [springdoc-openapi](https://springdoc.org): Swagger UI at `/swagger-ui.html` and the OpenAPI spec at `/v3/api-docs`. Use **Authorize** with a token from login to try protected endpoints.
+
 ### Testing
-- **Unit and slice tests (`*Test`, 346 tests)** — services with Mockito, controllers with `@WebMvcTest` running through the real security setup, the idempotency filter against an in-memory store. They need neither PostgreSQL, Redis nor Docker.
-- **Integration tests (`*IT`, 15 tests)** — the full application on a random port against PostgreSQL 17 in Docker via Testcontainers (`@ServiceConnection`):
-  - `FlywayMigrationIT` — all four migrations apply; tables, column types and database constraints are as expected.
+- **Unit and slice tests (`*Test`, 370 tests)** — services with Mockito, controllers with `@WebMvcTest` running through the real security setup, the idempotency filter against an in-memory store. They need neither PostgreSQL, Redis nor Docker.
+- **Integration tests (`*IT`, 22 tests)** — the full application on a random port against PostgreSQL 17 in Docker via Testcontainers (`@ServiceConnection`):
+  - `FlywayMigrationIT` — all five migrations apply; tables, column types and database constraints are as expected.
   - `ExpenseLifecycleIT` — register → log in → group → members → `EQUAL` and `EXACT` expenses → balances and transfers → settlement → `PENDING` outbox rows.
   - `TransactionRollbackIT` — when the outbox insert hits a real constraint violation at the end of the transaction, no expense, split, settlement or outbox row remains.
+  - `GroupFeaturesIT` — editing and deleting expenses (including two simultaneous edits), undoing payments, invite links end to end, activity paging, and the OpenAPI docs.
 
 All errors are returned as RFC 7807 `ProblemDetail` JSON (`GlobalExceptionHandler`, plus `ProblemDetailSecurityHandler` for `401`/`403` raised in the security filter chain).
 
@@ -71,6 +91,7 @@ All errors are returned as RFC 7807 `ProblemDetail` JSON (`GlobalExceptionHandle
 | Database | PostgreSQL 17, schema managed by Flyway |
 | Cache / idempotency store | Redis 7 |
 | Auth | JWT (jjwt 0.13), BCrypt |
+| API docs | springdoc-openapi 3 (Swagger UI) |
 | Testing | JUnit 5, Mockito, AssertJ, MockMvc, Testcontainers 2 |
 | Build | Maven (wrapper included) |
 
@@ -86,15 +107,19 @@ src/main/java/com/splitledger
 ├── expense/              Expenses and splits, SplitCalculator, ExpenseService
 ├── settlement/           Settlements between members, SettlementService
 ├── balance/              Net balances, DebtSimplifier, BalanceQueryRepository
+├── invite/               Invite links: GroupInvite, InviteService
+├── activity/             Group activity feed read from the outbox
 ├── outbox/               Outbox entity, recorder, poller, processor, publisher interface
 ├── health/               GET /api/health (database check)
 └── common/
     ├── error/            GlobalExceptionHandler and shared exceptions
-    └── idempotency/      IdempotencyFilter and the Redis store
+    ├── idempotency/      IdempotencyFilter and the Redis store
+    └── openapi/          OpenAPI / Swagger UI configuration
 
 src/main/resources
 ├── application.yml
 └── db/migration/         V1 core tables · V2 user credentials · V3 settlements · V4 outbox_events
+                          · V5 activity columns and group_invites
 
 src/test/java/com/splitledger
 ├── …/*Test.java          unit and @WebMvcTest slice tests, per package
@@ -118,6 +143,7 @@ src/test/java/com/splitledger
    curl http://localhost:8080/api/health
    ```
    → `{"status":"UP","db":"UP"}`
+4. Explore the API in your browser at <http://localhost:8080/swagger-ui.html>.
 
 `application.yml` contains a JWT signing key **for local development only**. Set `SPLITLEDGER_JWT_SECRET` (a Base64 key of at least 256 bits) anywhere else.
 
@@ -152,7 +178,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./
 
 ## API
 
-Every endpoint except health, register and login requires `Authorization: Bearer <token>`.
+Every endpoint except health, register, login and the API docs requires `Authorization: Bearer <token>`. The full, always-current reference is Swagger UI at `/swagger-ui.html`.
 
 | Method | Path | Description | Success |
 |---|---|---|---|
@@ -165,11 +191,19 @@ Every endpoint except health, register and login requires `Authorization: Bearer
 | `POST` | `/api/groups/{groupId}/members` | Add a registered user by `email` (owners only) | `201` |
 | `POST` | `/api/groups/{groupId}/expenses` | Create an expense (supports `Idempotency-Key`) | `201` |
 | `GET` | `/api/groups/{groupId}/expenses` | List expenses with splits, newest first | `200` |
+| `PUT` | `/api/groups/{groupId}/expenses/{expenseId}` | Replace an expense; send the `version` you last read (creator, payer or owner) | `200` |
+| `DELETE` | `/api/groups/{groupId}/expenses/{expenseId}` | Delete an expense and its splits (creator, payer or owner) | `204` |
 | `GET` | `/api/groups/{groupId}/balances` | Net balance per member and suggested transfers | `200` |
 | `POST` | `/api/groups/{groupId}/settlements` | Record a payment between two members (supports `Idempotency-Key`) | `201` |
 | `GET` | `/api/groups/{groupId}/settlements` | List settlements, newest first | `200` |
+| `DELETE` | `/api/groups/{groupId}/settlements/{settlementId}` | Undo a payment (payer, payee, recorder or owner) | `204` |
+| `GET` | `/api/groups/{groupId}/activity` | Activity feed, newest first; `limit` (1–100) and `before` for paging | `200` |
+| `POST` | `/api/groups/{groupId}/invites` | Create an invite link; optional `expiresInDays` (owners only) | `201` |
+| `DELETE` | `/api/groups/{groupId}/invites/{inviteId}` | Revoke an invite link (owners only) | `204` |
+| `GET` | `/api/invites/{code}` | Preview the group an invite link is for | `200` |
+| `POST` | `/api/invites/{code}/accept` | Join the group through an invite link | `200` |
 
-Common error statuses: `400` validation or business-rule failure, `401` missing or invalid token, `403` not a member / not an owner, `404` unknown group or user, `409` duplicate or idempotency conflict.
+Common error statuses: `400` validation or business-rule failure, `401` missing or invalid token, `403` not a member / not allowed, `404` unknown group, user or expense, or an invalid invite link, `409` duplicate, stale `version`, or idempotency conflict.
 
 ### Example requests
 

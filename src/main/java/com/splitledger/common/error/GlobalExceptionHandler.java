@@ -73,8 +73,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.CONFLICT, "The request conflicts with existing data.");
     }
 
-    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    ProblemDetail handleOptimisticLock(ObjectOptimisticLockingFailureException ex) {
+    /** Spring's translated form and, as a safety net, JPA's own (thrown by direct EntityManager calls). */
+    @ExceptionHandler({ObjectOptimisticLockingFailureException.class, jakarta.persistence.OptimisticLockException.class})
+    ProblemDetail handleOptimisticLock(RuntimeException ex) {
         return problem(HttpStatus.CONFLICT, "The resource was changed by someone else. Reload it and try again.");
     }
 

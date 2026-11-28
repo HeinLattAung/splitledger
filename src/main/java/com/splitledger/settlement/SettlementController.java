@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -41,5 +42,14 @@ public class SettlementController {
     public List<SettlementResponse> listSettlements(@AuthenticationPrincipal AuthenticatedUser caller,
                                                     @PathVariable UUID groupId) {
         return settlementService.listSettlements(caller.id(), groupId);
+    }
+
+    /** Undo a recorded payment. */
+    @DeleteMapping("/{settlementId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteSettlement(@AuthenticationPrincipal AuthenticatedUser caller,
+                                 @PathVariable UUID groupId,
+                                 @PathVariable UUID settlementId) {
+        settlementService.deleteSettlement(caller.id(), groupId, settlementId);
     }
 }

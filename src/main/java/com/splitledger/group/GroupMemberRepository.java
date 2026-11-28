@@ -18,6 +18,8 @@ public interface GroupMemberRepository extends JpaRepository<GroupMember, UUID> 
 
     boolean existsByGroupIdAndUserId(UUID groupId, UUID userId);
 
+    long countByGroupId(UUID groupId);
+
     /** The user's memberships with their groups loaded, newest group first. */
     @Query("""
             select gm from GroupMember gm

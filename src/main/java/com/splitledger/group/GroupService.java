@@ -15,6 +15,8 @@ import com.splitledger.group.dto.CreateGroupRequest;
 import com.splitledger.group.dto.GroupDetailResponse;
 import com.splitledger.group.dto.GroupSummaryResponse;
 import com.splitledger.group.dto.MemberResponse;
+import com.splitledger.outbox.OutboxEventRecorder;
+import com.splitledger.outbox.OutboxEventType;
 import com.splitledger.user.User;
 import com.splitledger.user.UserRepository;
 
@@ -28,12 +30,14 @@ public class GroupService {
     private final ExpenseGroupRepository groupRepository;
     private final GroupMemberRepository memberRepository;
     private final UserRepository userRepository;
+    private final OutboxEventRecorder outbox;
 
     public GroupService(ExpenseGroupRepository groupRepository, GroupMemberRepository memberRepository,
-                        UserRepository userRepository) {
+                        UserRepository userRepository, OutboxEventRecorder outbox) {
         this.groupRepository = groupRepository;
         this.memberRepository = memberRepository;
         this.userRepository = userRepository;
+        this.outbox = outbox;
     }
 
     /** Creates the group and the creator's OWNER membership atomically. */
@@ -68,7 +72,10 @@ public class GroupService {
         }
 
         GroupMember member = memberRepository.saveAndFlush(new GroupMember(group, newMember, GroupRole.MEMBER));
-        return MemberResponse.from(member);
+        MemberResponse response = MemberResponse.from(member);
+        outbox.record(OutboxEventType.MEMBER_JOINED, groupId, callerId, member.getId(),
+                new MemberJoinedEvent(groupId, response, MemberJoinedEvent.ADDED_BY_OWNER));
+        return response;
     }
 
     @Transactional(readOnly = true)

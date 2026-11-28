@@ -3,6 +3,7 @@ package com.splitledger.group;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -27,6 +28,8 @@ import com.splitledger.group.dto.AddMemberRequest;
 import com.splitledger.group.dto.CreateGroupRequest;
 import com.splitledger.group.dto.GroupDetailResponse;
 import com.splitledger.group.dto.MemberResponse;
+import com.splitledger.outbox.OutboxEventRecorder;
+import com.splitledger.outbox.OutboxEventType;
 import com.splitledger.user.User;
 import com.splitledger.user.UserRepository;
 
@@ -39,6 +42,8 @@ class GroupServiceTest {
     private GroupMemberRepository memberRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private OutboxEventRecorder outbox;
     @InjectMocks
     private GroupService groupService;
 
@@ -82,6 +87,12 @@ class GroupServiceTest {
 
         assertThat(added.userId()).isEqualTo(bob.getId());
         assertThat(added.role()).isEqualTo(GroupRole.MEMBER);
+
+        ArgumentCaptor<Object> payload = ArgumentCaptor.forClass(Object.class);
+        verify(outbox).record(eq(OutboxEventType.MEMBER_JOINED), eq(group.getId()), eq(owner.getId()), any(),
+                payload.capture());
+        assertThat(payload.getValue()).isEqualTo(new MemberJoinedEvent(group.getId(), added,
+                MemberJoinedEvent.ADDED_BY_OWNER));
     }
 
     @Test
