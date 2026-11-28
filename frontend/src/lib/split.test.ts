@@ -30,17 +30,41 @@ describe('equalSplit (mirrors the backend SplitCalculator)', () => {
 
 describe('inferSplitType', () => {
   it('recognises an equal split, including the payer-first cent', () => {
-    expect(inferSplitType(10000, new Map([['h', 3334], ['m', 3333], ['t', 3333]]), 'h')).toBe('EQUAL')
+    expect(
+      inferSplitType(
+        10000,
+        new Map([
+          ['h', 3334],
+          ['m', 3333],
+          ['t', 3333],
+        ]),
+        'h',
+      ),
+    ).toBe('EQUAL')
   })
 
   it('recognises exact amounts', () => {
-    expect(inferSplitType(6000, new Map([['h', 1000], ['m', 2000], ['t', 3000]]), 'm')).toBe('EXACT')
+    expect(
+      inferSplitType(
+        6000,
+        new Map([
+          ['h', 1000],
+          ['m', 2000],
+          ['t', 3000],
+        ]),
+        'm',
+      ),
+    ).toBe('EXACT')
   })
 })
 
 describe('parseAmount', () => {
   it.each([
-    ['12', 12], ['12.5', 12.5], ['12.50', 12.5], ['0.01', 0.01], [' 7,25 ', 7.25],
+    ['12', 12],
+    ['12.5', 12.5],
+    ['12.50', 12.5],
+    ['0.01', 0.01],
+    [' 7,25 ', 7.25],
   ])('accepts %s', (input, expected) => {
     expect(parseAmount(input)).toBe(expected)
   })

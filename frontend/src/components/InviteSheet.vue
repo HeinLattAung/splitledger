@@ -67,7 +67,12 @@ async function addByEmail() {
     email.value = ''
     emit('memberAdded')
   } catch (e) {
-    emailError.value = e instanceof ApiError ? (e.fieldErrors.email ? `Email ${e.fieldErrors.email}` : e.message) : 'Could not add them. Try again.'
+    emailError.value =
+      e instanceof ApiError
+        ? e.fieldErrors.email
+          ? `Email ${e.fieldErrors.email}`
+          : e.message
+        : 'Could not add them. Try again.'
   }
 }
 </script>
@@ -75,8 +80,12 @@ async function addByEmail() {
 <template>
   <BottomSheet title="Invite people" @close="emit('close')">
     <div class="invite-intro note--sun note">
-      <span class="tile" style="background: var(--tile-pink)"><AppIcon :path="icons.link" :size="26" :stroke-width="1.8" /></span>
-      <p>Anyone with a link and a SplitLedger account can join <strong>{{ group.name }}</strong> and see its expenses.</p>
+      <span class="tile" style="background: var(--tile-pink)"
+        ><AppIcon :path="icons.link" :size="26" :stroke-width="1.8"
+      /></span>
+      <p>
+        Anyone with a link and a SplitLedger account can join <strong>{{ group.name }}</strong> and see its expenses.
+      </p>
     </div>
 
     <template v-if="!invite">
@@ -96,11 +105,19 @@ async function addByEmail() {
     <template v-else>
       <div class="field">
         <label for="inv-link">Your invite link</label>
-        <input id="inv-link" class="input" :value="link" readonly @focus="($event.target as HTMLInputElement).select()" />
+        <input
+          id="inv-link"
+          class="input"
+          :value="link"
+          readonly
+          @focus="($event.target as HTMLInputElement).select()"
+        />
         <span class="section__hint">Works until {{ formatDayMonth(invite.expiresAt) }}</span>
       </div>
       <div class="grid-2">
-        <button type="button" class="btn btn--primary btn--block" @click="copy">{{ copied ? 'Copied' : 'Copy link' }}</button>
+        <button type="button" class="btn btn--primary btn--block" @click="copy">
+          {{ copied ? 'Copied' : 'Copy link' }}
+        </button>
         <button v-if="canShare" type="button" class="btn btn--outline btn--block" @click="share">Share</button>
       </div>
       <div>
@@ -114,7 +131,14 @@ async function addByEmail() {
     <form class="invite-email" @submit.prevent="addByEmail">
       <div class="field">
         <label for="inv-email">Or add someone who already has an account</label>
-        <input id="inv-email" v-model="email" class="input" type="email" autocomplete="email" placeholder="their@email.com" />
+        <input
+          id="inv-email"
+          v-model="email"
+          class="input"
+          type="email"
+          autocomplete="email"
+          placeholder="their@email.com"
+        />
         <span v-if="emailError" class="field__error">{{ emailError }}</span>
       </div>
       <button type="submit" class="btn btn--outline" :disabled="!email.trim()">Add to group</button>
@@ -123,7 +147,22 @@ async function addByEmail() {
 </template>
 
 <style scoped>
-.invite-intro { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px; border-radius: 20px; }
-.invite-email { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
-.invite-email .btn { align-self: flex-start; }
+.invite-intro {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 20px;
+}
+.invite-email {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.invite-email .btn {
+  align-self: flex-start;
+}
 </style>

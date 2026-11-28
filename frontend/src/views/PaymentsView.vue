@@ -8,7 +8,15 @@ import { loadOverview, type GroupEntry } from '../lib/loadOverview'
 import { formatMoney, formatTotals } from '../lib/money'
 import AppIcon from '../components/AppIcon.vue'
 import { icons } from '../components/icons'
-import { avatarColor, byPerson, initial, myTransfers, totals, type MyTransfer, type PersonBalance } from '../lib/overview'
+import {
+  avatarColor,
+  byPerson,
+  initial,
+  myTransfers,
+  totals,
+  type MyTransfer,
+  type PersonBalance,
+} from '../lib/overview'
 import { showToast } from '../lib/toast'
 
 const me = auth.user!
@@ -33,7 +41,9 @@ async function load() {
 onMounted(load)
 
 const transfers = computed(() => (entries.value ?? []).flatMap((e) => myTransfers(e.group, e.balances, me.id)))
-const sums = computed(() => totals((entries.value ?? []).map((e) => ({ currency: e.group.currency, status: e.status }))))
+const sums = computed(() =>
+  totals((entries.value ?? []).map((e) => ({ currency: e.group.currency, status: e.status }))),
+)
 const groupName = (id: string) => entries.value?.find((e) => e.group.id === id)?.group.name ?? ''
 const who = (userId: string, name: string, capital = false) => (userId === me.id ? (capital ? 'You' : 'you') : name)
 
@@ -115,11 +125,16 @@ async function record(list: MyTransfer[], key: string) {
     </template>
 
     <template v-else>
-      <section v-for="block in [
-        { title: 'Owed to you', list: incoming },
-        { title: 'You owe', list: outgoing },
-        { title: 'Even overall', list: even },
-      ]" :key="block.title" class="section" :aria-label="block.title">
+      <section
+        v-for="block in [
+          { title: 'Owed to you', list: incoming },
+          { title: 'You owe', list: outgoing },
+          { title: 'Even overall', list: even },
+        ]"
+        :key="block.title"
+        class="section"
+        :aria-label="block.title"
+      >
         <template v-if="block.list.length">
           <h2 class="section__title">{{ block.title }}</h2>
           <ul class="list">
@@ -131,7 +146,9 @@ async function record(list: MyTransfer[], key: string) {
                 :aria-controls="`pay-${p.key}`"
                 @click="open = open === p.key ? null : p.key"
               >
-                <span class="avatar" :style="{ background: avatarColor(p.userId) }" aria-hidden="true">{{ initial(p.name) }}</span>
+                <span class="avatar" :style="{ background: avatarColor(p.userId) }" aria-hidden="true">{{
+                  initial(p.name)
+                }}</span>
                 <span class="row__main">
                   <span class="person__text">{{ sentence(p) }}</span>
                   <span class="row__sub">{{ groupsLine(p) }}</span>
@@ -149,7 +166,12 @@ async function record(list: MyTransfer[], key: string) {
                     <b>{{ t.group.name }}</b>
                     <span>{{ transferLine(t) }} {{ formatMoney(t.amount, t.group.currency) }}</span>
                   </span>
-                  <button type="button" class="btn btn--light btn--small" :disabled="busy !== null" @click="record([t], transferKey(t))">
+                  <button
+                    type="button"
+                    class="btn btn--light btn--small"
+                    :disabled="busy !== null"
+                    @click="record([t], transferKey(t))"
+                  >
                     {{ busy === transferKey(t) ? 'Recording…' : 'Record payment' }}
                   </button>
                 </div>
@@ -174,7 +196,10 @@ async function record(list: MyTransfer[], key: string) {
         <ul class="list">
           <li v-for="s in recent" :key="s.id" class="row recent-row">
             <span class="row__main">
-              <span class="recent-row__text">{{ who(s.payer.userId, s.payer.fullName, true) }} paid {{ who(s.payee.userId, s.payee.fullName) }}</span>
+              <span class="recent-row__text"
+                >{{ who(s.payer.userId, s.payer.fullName, true) }} paid
+                {{ who(s.payee.userId, s.payee.fullName) }}</span
+              >
               <span class="row__sub">{{ groupName(s.groupId) }}, {{ formatDayMonth(s.settlementDate) }}</span>
             </span>
             <span class="amount">{{ formatMoney(s.amount, s.currency) }}</span>
@@ -186,22 +211,70 @@ async function record(list: MyTransfer[], key: string) {
 </template>
 
 <style scoped>
-.hero__lead { font-size: 17px; line-height: 1.4; }
-.person__head { width: 100%; }
-.person__text { font-size: 16px; font-weight: 500; }
-.person__end { display: flex; align-items: center; gap: 6px; }
-.person__amount { font-size: 18px; }
-.person__chevron { color: #b3abc4; transition: transform 0.15s; }
-.person__head[aria-expanded='true'] .person__chevron { transform: rotate(90deg); }
-.person__detail {
-  display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; padding: 12px;
-  border-radius: 18px; background: var(--marigold-soft);
+.hero__lead {
+  font-size: 17px;
+  line-height: 1.4;
 }
-.detail-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
-.detail-row__text { display: flex; flex-direction: column; gap: 1px; font-size: 14px; }
-.detail-row__text b { font-size: 15px; }
-.detail-hint { font-size: 13px; color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .person__chevron { transition: none; } }
-.recent-row { grid-template-columns: minmax(0, 1fr) auto; cursor: default; }
-.recent-row__text { font-size: 15px; }
+.person__head {
+  width: 100%;
+}
+.person__text {
+  font-size: 16px;
+  font-weight: 500;
+}
+.person__end {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.person__amount {
+  font-size: 18px;
+}
+.person__chevron {
+  color: #b3abc4;
+  transition: transform 0.15s;
+}
+.person__head[aria-expanded='true'] .person__chevron {
+  transform: rotate(90deg);
+}
+.person__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 12px;
+  border-radius: 18px;
+  background: var(--marigold-soft);
+}
+.detail-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.detail-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 14px;
+}
+.detail-row__text b {
+  font-size: 15px;
+}
+.detail-hint {
+  font-size: 13px;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .person__chevron {
+    transition: none;
+  }
+}
+.recent-row {
+  grid-template-columns: minmax(0, 1fr) auto;
+  cursor: default;
+}
+.recent-row__text {
+  font-size: 15px;
+}
 </style>

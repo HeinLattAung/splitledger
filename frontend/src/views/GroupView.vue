@@ -64,7 +64,17 @@ const people = computed(() => {
       const cents = toCents(r.netBalance)
       const isMe = r.userId === me.id
       const sentence =
-        cents < 0 ? (isMe ? 'You owe' : `${r.fullName} owes`) : cents > 0 ? (isMe ? 'You get back' : `${r.fullName} gets back`) : isMe ? "You're even" : `${r.fullName} is even`
+        cents < 0
+          ? isMe
+            ? 'You owe'
+            : `${r.fullName} owes`
+          : cents > 0
+            ? isMe
+              ? 'You get back'
+              : `${r.fullName} gets back`
+            : isMe
+              ? "You're even"
+              : `${r.fullName} is even`
       return { ...r, cents, sentence, width: `${Math.round((Math.abs(cents) / max) * 100)}%` }
     })
 })
@@ -115,7 +125,9 @@ async function onDeleted(expense: Expense) {
 function paidLine(e: Expense) {
   const who = e.paidBy.userId === me.id ? 'You' : e.paidBy.fullName
   const myShare = e.splits.find((s) => s.userId === me.id)
-  return myShare ? `${who} paid, your share ${formatMoney(myShare.amount, e.currency)}` : `${who} paid, not shared with you`
+  return myShare
+    ? `${who} paid, your share ${formatMoney(myShare.amount, e.currency)}`
+    : `${who} paid, not shared with you`
 }
 </script>
 
@@ -129,10 +141,14 @@ function paidLine(e: Expense) {
     <template v-else-if="group && balances">
       <header class="hero">
         <div class="hero__top">
-          <RouterLink to="/" class="icon-btn" aria-label="Back to groups"><AppIcon :path="icons.back" :size="22" :stroke-width="2.4" /></RouterLink>
+          <RouterLink to="/" class="icon-btn" aria-label="Back to groups"
+            ><AppIcon :path="icons.back" :size="22" :stroke-width="2.4"
+          /></RouterLink>
           <div class="hero__actions">
             <RouterLink :to="`/activity?group=${group.id}`" class="btn btn--light">Activity</RouterLink>
-            <button v-if="isOwner" type="button" class="btn btn--primary" @click="sheet = { kind: 'invite' }">Invite</button>
+            <button v-if="isOwner" type="button" class="btn btn--primary" @click="sheet = { kind: 'invite' }">
+              Invite
+            </button>
           </div>
         </div>
         <div class="group-title">
@@ -145,76 +161,88 @@ function paidLine(e: Expense) {
           </div>
         </div>
         <div class="total-box total-box--row">
-          <span class="total-box__label">{{ status?.tone === 'owe' ? 'You owe' : status?.tone === 'owed' ? "You're owed" : "You're even" }}</span>
-          <span class="total-box__value" :class="status?.tone === 'owe' ? 'owe' : status?.tone === 'owed' ? 'owed' : ''">
+          <span class="total-box__label">{{
+            status?.tone === 'owe' ? 'You owe' : status?.tone === 'owed' ? "You're owed" : "You're even"
+          }}</span>
+          <span
+            class="total-box__value"
+            :class="status?.tone === 'owe' ? 'owe' : status?.tone === 'owed' ? 'owed' : ''"
+          >
             {{ formatMoney((status?.netCents ?? 0) / 100, currency) }}
           </span>
         </div>
       </header>
 
       <div class="group-body">
-      <div class="group-body__side">
-      <section class="section" aria-labelledby="who">
-        <h2 id="who" class="section__title">Who owes what</h2>
-        <ul class="list">
-          <li v-for="p in people" :key="p.userId" class="row person">
-            <span class="avatar" :style="{ background: avatarColor(p.userId) }" aria-hidden="true">{{ initial(p.fullName) }}</span>
-            <span class="row__main">
-              <span class="person__sentence">{{ p.sentence }}</span>
-              <span class="person__bar" aria-hidden="true">
-                <span><span class="person__owe" :style="{ width: p.cents < 0 ? p.width : '0%' }"></span></span>
-                <span><span class="person__owed" :style="{ width: p.cents > 0 ? p.width : '0%' }"></span></span>
-              </span>
-            </span>
-            <span class="amount person__amount" :class="p.cents < 0 ? 'owe' : p.cents > 0 ? 'owed' : ''">{{ formatMoney(p.netBalance, currency) }}</span>
-          </li>
-        </ul>
-      </section>
+        <div class="group-body__side">
+          <section class="section" aria-labelledby="who">
+            <h2 id="who" class="section__title">Who owes what</h2>
+            <ul class="list">
+              <li v-for="p in people" :key="p.userId" class="row person">
+                <span class="avatar" :style="{ background: avatarColor(p.userId) }" aria-hidden="true">{{
+                  initial(p.fullName)
+                }}</span>
+                <span class="row__main">
+                  <span class="person__sentence">{{ p.sentence }}</span>
+                  <span class="person__bar" aria-hidden="true">
+                    <span><span class="person__owe" :style="{ width: p.cents < 0 ? p.width : '0%' }"></span></span>
+                    <span><span class="person__owed" :style="{ width: p.cents > 0 ? p.width : '0%' }"></span></span>
+                  </span>
+                </span>
+                <span class="amount person__amount" :class="p.cents < 0 ? 'owe' : p.cents > 0 ? 'owed' : ''">{{
+                  formatMoney(p.netBalance, currency)
+                }}</span>
+              </li>
+            </ul>
+          </section>
 
-      <section v-if="balances.suggestedTransfers.length" class="soft-card" aria-labelledby="settle">
-        <div>
-          <h2 id="settle" class="section__title" style="margin: 0">
-            Settle up in {{ balances.suggestedTransfers.length }} {{ balances.suggestedTransfers.length === 1 ? 'payment' : 'payments' }}
-          </h2>
-          <p class="section__hint">The fewest payments that make everyone even.</p>
+          <section v-if="balances.suggestedTransfers.length" class="soft-card" aria-labelledby="settle">
+            <div>
+              <h2 id="settle" class="section__title" style="margin: 0">
+                Settle up in {{ balances.suggestedTransfers.length }}
+                {{ balances.suggestedTransfers.length === 1 ? 'payment' : 'payments' }}
+              </h2>
+              <p class="section__hint">The fewest payments that make everyone even.</p>
+            </div>
+            <div v-for="t in balances.suggestedTransfers" :key="t.fromUserId + t.toUserId" class="payment">
+              <span class="payment__text">
+                <span>{{ paymentText(t) }}</span>
+                <b class="amount">{{ formatMoney(t.amount, currency) }}</b>
+              </span>
+              <button
+                type="button"
+                class="btn btn--primary"
+                :disabled="recording !== null"
+                :aria-label="`Record payment: ${paymentText(t)} ${formatMoney(t.amount, currency)}`"
+                @click="record(t)"
+              >
+                {{ recording === t.fromUserId + '-' + t.toUserId ? 'Recording…' : 'Record payment' }}
+              </button>
+            </div>
+          </section>
+          <p v-else class="soft-card section__hint">Everyone is even. Nothing to settle.</p>
         </div>
-        <div v-for="t in balances.suggestedTransfers" :key="t.fromUserId + t.toUserId" class="payment">
-          <span class="payment__text">
-            <span>{{ paymentText(t) }}</span>
-            <b class="amount">{{ formatMoney(t.amount, currency) }}</b>
-          </span>
-          <button
-            type="button"
-            class="btn btn--primary"
-            :disabled="recording !== null"
-            :aria-label="`Record payment: ${paymentText(t)} ${formatMoney(t.amount, currency)}`"
-            @click="record(t)"
-          >
-            {{ recording === t.fromUserId + '-' + t.toUserId ? 'Recording…' : 'Record payment' }}
-          </button>
-        </div>
-      </section>
-      <p v-else class="soft-card section__hint">Everyone is even. Nothing to settle.</p>
-      </div>
 
-      <section class="section group-body__main" aria-labelledby="exp">
-        <h2 id="exp" class="section__title">Expenses</h2>
-        <p v-if="expenses.length === 0" class="section__hint">No expenses yet. Add the first one to see who owes whom.</p>
-        <ul class="list">
-          <li v-for="e in expenses" :key="e.id">
-            <button type="button" class="row" @click="sheet = { kind: 'expense', expense: e }">
-              <span class="date-tile" :style="{ background: tileColor(e.id) }" aria-hidden="true">
-                <b>{{ dayNumber(e.expenseDate) }}</b><span>{{ monthShort(e.expenseDate) }}</span>
-              </span>
-              <span class="row__main">
-                <span class="row__title">{{ e.description }}</span>
-                <span class="row__sub">{{ paidLine(e) }}</span>
-              </span>
-              <span class="amount">{{ formatMoney(e.totalAmount, e.currency) }}</span>
-            </button>
-          </li>
-        </ul>
-      </section>
+        <section class="section group-body__main" aria-labelledby="exp">
+          <h2 id="exp" class="section__title">Expenses</h2>
+          <p v-if="expenses.length === 0" class="section__hint">
+            No expenses yet. Add the first one to see who owes whom.
+          </p>
+          <ul class="list">
+            <li v-for="e in expenses" :key="e.id">
+              <button type="button" class="row" @click="sheet = { kind: 'expense', expense: e }">
+                <span class="date-tile" :style="{ background: tileColor(e.id) }" aria-hidden="true">
+                  <b>{{ dayNumber(e.expenseDate) }}</b><span>{{ monthShort(e.expenseDate) }}</span>
+                </span>
+                <span class="row__main">
+                  <span class="row__title">{{ e.description }}</span>
+                  <span class="row__sub">{{ paidLine(e) }}</span>
+                </span>
+                <span class="amount">{{ formatMoney(e.totalAmount, e.currency) }}</span>
+              </button>
+            </li>
+          </ul>
+        </section>
       </div>
 
       <div class="action-bar">
@@ -243,23 +271,89 @@ function paidLine(e: Expense) {
 </template>
 
 <style scoped>
-.hero__actions { display: flex; gap: 8px; }
-.group-title { display: flex; align-items: center; gap: 14px; }
-.group-title__tile { width: 60px; height: 60px; border-radius: 20px; }
-.group-title h1 { font-size: 28px; }
-.group-title__members { font-size: 15px; margin-top: 3px; }
-.total-box--row { flex-direction: row; align-items: center; justify-content: space-between; }
-.total-box--row .total-box__label { font-size: 17px; }
-.total-box--row .total-box__value { font-size: 28px; }
-.person { cursor: default; }
-.person__sentence { font-size: 16px; font-weight: 500; }
-.person__bar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); height: 8px; }
-.person__bar > span:first-child { display: flex; justify-content: flex-end; border-right: 2px solid #d8d1e5; }
-.person__owe { height: 8px; border-radius: 4px 0 0 4px; background: #f08a4b; }
-.person__owed { height: 8px; border-radius: 0 4px 4px 0; background: #3cb371; display: block; }
-.person__owe { display: block; }
-.person__amount { font-size: 18px; }
-.payment { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; background: #fff; border-radius: 16px; padding: 10px 10px 10px 14px; }
-.payment__text { display: flex; flex-direction: column; gap: 2px; font-size: 16px; font-weight: 600; }
-.payment__text b { font-size: 18px; }
+.hero__actions {
+  display: flex;
+  gap: 8px;
+}
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.group-title__tile {
+  width: 60px;
+  height: 60px;
+  border-radius: 20px;
+}
+.group-title h1 {
+  font-size: 28px;
+}
+.group-title__members {
+  font-size: 15px;
+  margin-top: 3px;
+}
+.total-box--row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+.total-box--row .total-box__label {
+  font-size: 17px;
+}
+.total-box--row .total-box__value {
+  font-size: 28px;
+}
+.person {
+  cursor: default;
+}
+.person__sentence {
+  font-size: 16px;
+  font-weight: 500;
+}
+.person__bar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  height: 8px;
+}
+.person__bar > span:first-child {
+  display: flex;
+  justify-content: flex-end;
+  border-right: 2px solid #d8d1e5;
+}
+.person__owe {
+  height: 8px;
+  border-radius: 4px 0 0 4px;
+  background: #f08a4b;
+}
+.person__owed {
+  height: 8px;
+  border-radius: 0 4px 4px 0;
+  background: #3cb371;
+  display: block;
+}
+.person__owe {
+  display: block;
+}
+.person__amount {
+  font-size: 18px;
+}
+.payment {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 10px 10px 10px 14px;
+}
+.payment__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.payment__text b {
+  font-size: 18px;
+}
 </style>

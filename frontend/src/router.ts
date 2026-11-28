@@ -29,7 +29,10 @@ export const router = createRouter({
 router.beforeEach((to) => {
   if (!to.meta.public && !auth.isSignedIn.value) {
     // An invite link opened while signed out: sign up or log in first, then come straight back.
-    return { path: '/signin', query: { redirect: to.fullPath, ...(to.path.startsWith('/join') ? { mode: 'register' } : {}) } }
+    return {
+      path: '/signin',
+      query: { redirect: to.fullPath, ...(to.path.startsWith('/join') ? { mode: 'register' } : {}) },
+    }
   }
   if (to.path === '/signin' && auth.isSignedIn.value) return '/'
 })

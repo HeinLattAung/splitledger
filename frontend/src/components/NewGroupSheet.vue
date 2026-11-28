@@ -69,15 +69,48 @@ async function create() {
 </template>
 
 <style scoped>
-.new-group { display: flex; flex-direction: column; gap: 14px; }
-.icons { border: 0; padding: 0; margin: 0; min-width: 0; }
-.icons legend { padding: 0; margin-bottom: 5px; }
-.icons__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
-.icons__choice {
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px;
-  border: 2px solid var(--field-line); border-radius: var(--radius-control); background: #fff;
-  font: inherit; font-size: 13px; font-weight: 500; color: var(--plum); cursor: pointer;
+.new-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-.icons__choice[aria-pressed='true'] { border-color: var(--plum); background: var(--marigold-soft); font-weight: 600; }
-.icons__choice:focus-visible { outline: 3px solid var(--lilac); outline-offset: 2px; }
+.icons {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.icons legend {
+  padding: 0;
+  margin-bottom: 5px;
+}
+.icons__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.icons__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border: 2px solid var(--field-line);
+  border-radius: var(--radius-control);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--plum);
+  cursor: pointer;
+}
+.icons__choice[aria-pressed='true'] {
+  border-color: var(--plum);
+  background: var(--marigold-soft);
+  font-weight: 600;
+}
+.icons__choice:focus-visible {
+  outline: 3px solid var(--lilac);
+  outline-offset: 2px;
+}
 </style>

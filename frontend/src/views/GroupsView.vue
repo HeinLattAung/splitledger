@@ -27,7 +27,9 @@ async function load() {
 }
 onMounted(load)
 
-const sums = computed(() => totals((entries.value ?? []).map((e) => ({ currency: e.group.currency, status: e.status }))))
+const sums = computed(() =>
+  totals((entries.value ?? []).map((e) => ({ currency: e.group.currency, status: e.status }))),
+)
 
 function onCreated(group: GroupDetail) {
   creating.value = false
@@ -40,7 +42,9 @@ function onCreated(group: GroupDetail) {
     <header class="hero">
       <div class="hero__top hero__brand">
         <span class="wordmark">SplitLedger</span>
-        <RouterLink to="/profile" class="profile-dot" :aria-label="`Your profile, ${me.fullName}`">{{ initial(me.fullName) }}</RouterLink>
+        <RouterLink to="/profile" class="profile-dot" :aria-label="`Your profile, ${me.fullName}`">{{
+          initial(me.fullName)
+        }}</RouterLink>
       </div>
       <div class="hero__top">
         <h1>Your groups</h1>
@@ -89,16 +93,35 @@ function onCreated(group: GroupDetail) {
       </li>
     </ul>
 
-    <NewGroupSheet v-if="creating" :default-currency="me.defaultCurrency" @close="creating = false" @created="onCreated" />
+    <NewGroupSheet
+      v-if="creating"
+      :default-currency="me.defaultCurrency"
+      @close="creating = false"
+      @created="onCreated"
+    />
   </main>
 </template>
 
 <style scoped>
 .profile-dot {
-  width: 44px; height: 44px; border-radius: 22px; border: 3px solid #fff; background: var(--lilac); color: #fff;
-  display: grid; place-items: center; font-weight: 700; text-decoration: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  border: 3px solid #fff;
+  background: var(--lilac);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  text-decoration: none;
 }
-.groups-list { padding: 8px 20px 0; }
-.row__sub { font-weight: 500; }
-.chevron { color: #b3abc4; }
+.groups-list {
+  padding: 8px 20px 0;
+}
+.row__sub {
+  font-weight: 500;
+}
+.chevron {
+  color: #b3abc4;
+}
 </style>

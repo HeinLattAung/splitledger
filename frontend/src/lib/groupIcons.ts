@@ -15,7 +15,11 @@ export const GROUP_ICONS: { id: GroupIcon; label: string; path: string }[] = [
     label: 'Friends',
     path: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a4 4 0 100-8 4 4 0 000 8zM21 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
   },
-  { id: 'event', label: 'Event', path: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C10.5 4 7 4 7 5.5S9.5 7 12 7zm0 0c1.5-3 5-3 5-1.5S14.5 7 12 7z' },
+  {
+    id: 'event',
+    label: 'Event',
+    path: 'M4 11h16v10H4zM3 7h18v4H3zM12 7v14M12 7C10.5 4 7 4 7 5.5S9.5 7 12 7zm0 0c1.5-3 5-3 5-1.5S14.5 7 12 7z',
+  },
   { id: 'work', label: 'Work', path: 'M3 7h18v13H3zM8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 13h18' },
   { id: 'other', label: 'Other', path: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6' },
 ]

@@ -26,7 +26,7 @@ const canChange = computed(() => {
 })
 
 const nameOf = (userId: string) =>
-  userId === props.meId ? 'You' : members.value.find((m) => m.userId === userId)?.fullName ?? 'Someone'
+  userId === props.meId ? 'You' : (members.value.find((m) => m.userId === userId)?.fullName ?? 'Someone')
 
 // ---- form state ----
 const form = reactive({
@@ -48,7 +48,9 @@ function loadFrom(expense: Expense) {
   const shares = new Map(expense.splits.map((s) => [s.userId, toCents(s.amount)]))
   form.mode = inferSplitType(toCents(expense.totalAmount), shares, expense.paidBy.userId)
   form.included = new Set(shares.keys())
-  form.exact = Object.fromEntries(members.value.map((m) => [m.userId, shares.has(m.userId) ? fromCents(shares.get(m.userId)!).toFixed(2) : '']))
+  form.exact = Object.fromEntries(
+    members.value.map((m) => [m.userId, shares.has(m.userId) ? fromCents(shares.get(m.userId)!).toFixed(2) : '']),
+  )
 }
 if (props.expense) loadFrom(props.expense)
 
@@ -134,7 +136,8 @@ function diff(a: Expense, b: Expense): Set<string> {
   if (a.totalAmount !== b.totalAmount) changed.add('amount')
   if (a.paidBy.userId !== b.paidBy.userId) changed.add('payer')
   if (a.expenseDate !== b.expenseDate) changed.add('date')
-  const shares = (e: Expense) => JSON.stringify([...e.splits].sort((x, y) => x.userId.localeCompare(y.userId)).map((s) => [s.userId, s.amount]))
+  const shares = (e: Expense) =>
+    JSON.stringify([...e.splits].sort((x, y) => x.userId.localeCompare(y.userId)).map((s) => [s.userId, s.amount]))
   if (shares(a) !== shares(b)) changed.add('split')
   return changed
 }
@@ -222,8 +225,8 @@ const subtitle = computed(() => {
     <form class="expense-form" novalidate @submit.prevent="save">
       <div v-if="conflict.by" class="note note--warn" role="alert">
         <strong>{{ conflict.by }} saved a change first, so yours wasn't saved.</strong>
-        You're now looking at {{ conflict.by === 'You' ? 'the latest' : conflict.by + "'s" }} version, with what changed highlighted.
-        Make your change again, then save.
+        You're now looking at {{ conflict.by === 'You' ? 'the latest' : conflict.by + "'s" }} version, with what changed
+        highlighted. Make your change again, then save.
       </div>
       <p v-if="!canChange" class="note note--sun">
         Only the person who added or paid for this expense, or a group owner, can change it.
@@ -233,13 +236,33 @@ const subtitle = computed(() => {
         <div class="expense-form__row">
           <div class="field">
             <label for="exp-what">What for? <span v-if="isChanged('description')" class="tag">Changed</span></label>
-            <input id="exp-what" v-model="form.description" class="input" :class="{ 'input--changed': isChanged('description') }" maxlength="255" autocomplete="off" placeholder="Dinner, tickets, rent…" />
+            <input
+              id="exp-what"
+              v-model="form.description"
+              class="input"
+              :class="{ 'input--changed': isChanged('description') }"
+              maxlength="255"
+              autocomplete="off"
+              placeholder="Dinner, tickets, rent…"
+            />
             <span v-if="errors.description" class="field__error">{{ errors.description }}</span>
           </div>
           <div class="field">
-            <label for="exp-amount">Amount ({{ currency }}) <span v-if="isChanged('amount')" class="tag">Changed</span></label>
-            <input id="exp-amount" v-model="form.amount" class="input input--strong" :class="{ 'input--changed': isChanged('amount') }" inputmode="decimal" placeholder="0.00" autocomplete="off" />
-            <span v-if="form.amount && totalCents === null" class="field__error">Use a number with up to 2 decimals</span>
+            <label for="exp-amount"
+              >Amount ({{ currency }}) <span v-if="isChanged('amount')" class="tag">Changed</span></label
+            >
+            <input
+              id="exp-amount"
+              v-model="form.amount"
+              class="input input--strong"
+              :class="{ 'input--changed': isChanged('amount') }"
+              inputmode="decimal"
+              placeholder="0.00"
+              autocomplete="off"
+            />
+            <span v-if="form.amount && totalCents === null" class="field__error"
+              >Use a number with up to 2 decimals</span
+            >
             <span v-else-if="errors.totalAmount" class="field__error">{{ errors.totalAmount }}</span>
           </div>
         </div>
@@ -247,21 +270,36 @@ const subtitle = computed(() => {
         <div class="grid-2">
           <div class="field">
             <label for="exp-payer">Who paid? <span v-if="isChanged('payer')" class="tag">Changed</span></label>
-            <select id="exp-payer" v-model="form.payerId" class="input" :class="{ 'input--changed': isChanged('payer') }">
+            <select
+              id="exp-payer"
+              v-model="form.payerId"
+              class="input"
+              :class="{ 'input--changed': isChanged('payer') }"
+            >
               <option v-for="m in members" :key="m.userId" :value="m.userId">{{ nameOf(m.userId) }}</option>
             </select>
           </div>
           <div class="field">
             <label for="exp-date">When? <span v-if="isChanged('date')" class="tag">Changed</span></label>
-            <input id="exp-date" v-model="form.date" type="date" class="input" :class="{ 'input--changed': isChanged('date') }" />
+            <input
+              id="exp-date"
+              v-model="form.date"
+              type="date"
+              class="input"
+              :class="{ 'input--changed': isChanged('date') }"
+            />
           </div>
         </div>
 
         <div class="field">
           <span class="field__label">How to split it? <span v-if="isChanged('split')" class="tag">Changed</span></span>
           <div class="grid-2" role="group" aria-label="How to split it">
-            <button type="button" class="choice" :aria-pressed="form.mode === 'EQUAL'" @click="form.mode = 'EQUAL'">Equally</button>
-            <button type="button" class="choice" :aria-pressed="form.mode === 'EXACT'" @click="form.mode = 'EXACT'">Exact amounts</button>
+            <button type="button" class="choice" :aria-pressed="form.mode === 'EQUAL'" @click="form.mode = 'EQUAL'">
+              Equally
+            </button>
+            <button type="button" class="choice" :aria-pressed="form.mode === 'EXACT'" @click="form.mode = 'EXACT'">
+              Exact amounts
+            </button>
           </div>
         </div>
 
@@ -275,10 +313,18 @@ const subtitle = computed(() => {
               class="share-row__check"
               @change="toggle(m.userId)"
             />
-            <span class="avatar" :style="{ background: avatarColor(m.userId) }" aria-hidden="true">{{ initial(m.fullName) }}</span>
-            <label :for="form.mode === 'EQUAL' ? 'inc-' + m.userId : 'amt-' + m.userId" class="share-row__name">{{ nameOf(m.userId) }}</label>
+            <span class="avatar" :style="{ background: avatarColor(m.userId) }" aria-hidden="true">{{
+              initial(m.fullName)
+            }}</span>
+            <label :for="form.mode === 'EQUAL' ? 'inc-' + m.userId : 'amt-' + m.userId" class="share-row__name">{{
+              nameOf(m.userId)
+            }}</label>
             <span v-if="form.mode === 'EQUAL'" class="amount">
-              {{ form.included.has(m.userId) && totalCents ? formatMoney(fromCents(equalShares.get(m.userId) ?? 0), currency) : '–' }}
+              {{
+                form.included.has(m.userId) && totalCents
+                  ? formatMoney(fromCents(equalShares.get(m.userId) ?? 0), currency)
+                  : '–'
+              }}
             </span>
             <input
               v-else
@@ -294,18 +340,39 @@ const subtitle = computed(() => {
         </ul>
 
         <p v-if="form.mode === 'EQUAL' && extraCentNote" class="note note--good">{{ extraCentNote }}</p>
-        <p v-if="form.mode === 'EQUAL' && orderedIncluded.length === 0" class="note note--warn">Pick at least one person to share it.</p>
-        <p v-if="form.mode === 'EXACT' && exactRemaining !== null && totalCents" role="status" class="note" :class="exactRemaining === 0 ? 'note--good' : 'note--warn'">
-          <template v-if="exactRemaining === 0">All {{ formatMoney(fromCents(totalCents), currency) }} is shared out.</template>
-          <template v-else-if="exactRemaining > 0">Still to share out: <strong class="owe">{{ formatMoney(fromCents(exactRemaining), currency) }}</strong></template>
-          <template v-else>That's <strong class="owe">{{ formatMoney(fromCents(-exactRemaining), currency) }}</strong> more than the total.</template>
+        <p v-if="form.mode === 'EQUAL' && orderedIncluded.length === 0" class="note note--warn">
+          Pick at least one person to share it.
+        </p>
+        <p
+          v-if="form.mode === 'EXACT' && exactRemaining !== null && totalCents"
+          role="status"
+          class="note"
+          :class="exactRemaining === 0 ? 'note--good' : 'note--warn'"
+        >
+          <template v-if="exactRemaining === 0"
+            >All {{ formatMoney(fromCents(totalCents), currency) }} is shared out.</template
+          >
+          <template v-else-if="exactRemaining > 0"
+            >Still to share out:
+            <strong class="owe">{{ formatMoney(fromCents(exactRemaining), currency) }}</strong></template
+          >
+          <template v-else
+            >That's <strong class="owe">{{ formatMoney(fromCents(-exactRemaining), currency) }}</strong> more than the
+            total.</template
+          >
         </p>
       </fieldset>
 
       <p v-if="formError" class="note note--warn" role="alert">{{ formError }}</p>
 
       <div v-if="canChange" class="expense-form__actions" :class="{ 'expense-form__actions--edit': isEdit }">
-        <button v-if="isEdit" type="button" class="btn btn--danger btn--block expense-form__delete" :disabled="saving" @click="remove">
+        <button
+          v-if="isEdit"
+          type="button"
+          class="btn btn--danger btn--block expense-form__delete"
+          :disabled="saving"
+          @click="remove"
+        >
           {{ confirmingDelete ? 'Tap again to delete' : 'Delete' }}
         </button>
         <button type="submit" class="btn btn--primary btn--block" :disabled="!canSave">
@@ -317,16 +384,66 @@ const subtitle = computed(() => {
 </template>
 
 <style scoped>
-.expense-form { display: flex; flex-direction: column; gap: 14px; }
-.expense-form__fields { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.expense-form__row { display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 10px; }
-.expense-form__actions { display: grid; gap: 10px; }
-.expense-form__actions--edit { grid-template-columns: auto minmax(0, 1fr); }
-.expense-form__delete { width: auto; padding: 0 18px; font-size: 16px; }
-.share-row { display: grid; grid-template-columns: auto 36px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 48px; }
-.share-row .avatar { width: 36px; height: 36px; border-radius: 18px; }
-.share-row__check { width: 22px; height: 22px; margin: 0; accent-color: var(--plum); }
-.share-row__name { font-size: 16px; font-weight: 500; }
-.share-row__input { width: 118px; height: 44px; text-align: right; font-weight: 700; }
-.list:has(.share-row__input) .share-row { grid-template-columns: 36px minmax(0, 1fr) auto; }
+.expense-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.expense-form__fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.expense-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 132px;
+  gap: 10px;
+}
+.expense-form__actions {
+  display: grid;
+  gap: 10px;
+}
+.expense-form__actions--edit {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.expense-form__delete {
+  width: auto;
+  padding: 0 18px;
+  font-size: 16px;
+}
+.share-row {
+  display: grid;
+  grid-template-columns: auto 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+}
+.share-row .avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+}
+.share-row__check {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--plum);
+}
+.share-row__name {
+  font-size: 16px;
+  font-weight: 500;
+}
+.share-row__input {
+  width: 118px;
+  height: 44px;
+  text-align: right;
+  font-weight: 700;
+}
+.list:has(.share-row__input) .share-row {
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+}
 </style>

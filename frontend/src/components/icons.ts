@@ -1,6 +1,7 @@
 // Path data for the app's stroke icons (24x24 grid).
 export const icons = {
-  groups: 'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a4 4 0 100-8 4 4 0 000 8zM21 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
+  groups:
+    'M17 20v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M10 11a4 4 0 100-8 4 4 0 000 8zM21 20v-1a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8',
   activity: 'M22 12h-4l-3 9L9 3l-3 9H2',
   payments: 'M2 7h20v12H2zM2 11h20M6 15h4',
   profile: 'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8z',

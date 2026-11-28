@@ -32,7 +32,8 @@ async function submit() {
       ? await api.register({ ...form, email: form.email.trim(), fullName: form.fullName.trim() })
       : await api.login({ email: form.email.trim(), password: form.password })
     auth.signIn(response)
-    const redirect = typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/'
+    const redirect =
+      typeof route.query.redirect === 'string' && route.query.redirect.startsWith('/') ? route.query.redirect : '/'
     await router.replace(redirect)
   } catch (e) {
     if (e instanceof ApiError) {
@@ -127,32 +128,103 @@ async function submit() {
 </template>
 
 <style scoped>
-.signin { min-height: 100dvh; background: var(--marigold); display: flex; flex-direction: column; }
-.signin__intro { padding: 48px 24px 28px; display: flex; flex-direction: column; gap: 18px; }
-.signin__intro h1 { font-size: 32px; line-height: 1.12; font-weight: 700; }
-.signin__cards { display: flex; flex-direction: column; gap: 8px; }
+.signin {
+  min-height: 100dvh;
+  background: var(--marigold);
+  display: flex;
+  flex-direction: column;
+}
+.signin__intro {
+  padding: 48px 24px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.signin__intro h1 {
+  font-size: 32px;
+  line-height: 1.12;
+  font-weight: 700;
+}
+.signin__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .signin__card {
-  display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px;
-  background: #fff; border-radius: 16px; padding: 10px 12px; font-size: 15px; max-width: 320px;
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 10px 12px;
+  font-size: 15px;
+  max-width: 320px;
 }
-.signin__card .avatar { width: 34px; height: 34px; }
-.signin__card b { font-size: 17px; }
-.signin__card--a { transform: rotate(-1.5deg); }
-.signin__card--b { transform: rotate(1.2deg); margin-left: 28px; }
+.signin__card .avatar {
+  width: 34px;
+  height: 34px;
+}
+.signin__card b {
+  font-size: 17px;
+}
+.signin__card--a {
+  transform: rotate(-1.5deg);
+}
+.signin__card--b {
+  transform: rotate(1.2deg);
+  margin-left: 28px;
+}
 .signin__form {
-  margin-top: auto; background: #fff; border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  padding: 26px 24px 32px; display: flex; flex-direction: column; gap: 14px;
+  margin-top: auto;
+  background: #fff;
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
+  padding: 26px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-.signin__form h2 { font-size: 22px; font-weight: 700; }
-.password { position: relative; }
-.password__input { padding-right: 76px; }
+.signin__form h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+.password {
+  position: relative;
+}
+.password__input {
+  padding-right: 76px;
+}
 .password__toggle {
-  position: absolute; top: 5px; right: 5px; bottom: 5px; min-width: 62px; padding: 0 12px;
-  border: 0; border-radius: 12px; background: transparent; color: var(--lilac);
-  font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  bottom: 5px;
+  min-width: 62px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--lilac);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.password__toggle:hover { background: var(--field-line); }
-.password__toggle:focus-visible { outline: 3px solid var(--lilac); outline-offset: 0; }
-.signin__switch { text-align: center; font-size: 15px; color: var(--muted); }
-.signin__switch .btn--link { min-height: 0; font-size: 15px; font-weight: 600; }
+.password__toggle:hover {
+  background: var(--field-line);
+}
+.password__toggle:focus-visible {
+  outline: 3px solid var(--lilac);
+  outline-offset: 0;
+}
+.signin__switch {
+  text-align: center;
+  font-size: 15px;
+  color: var(--muted);
+}
+.signin__switch .btn--link {
+  min-height: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
 </style>

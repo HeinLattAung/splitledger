@@ -81,7 +81,14 @@ function choose(groupId: string | null) {
       <h1>Activity</h1>
       <div class="chips" role="group" aria-label="Show activity from">
         <button type="button" class="chip" :aria-pressed="!selected" @click="choose(null)">All groups</button>
-        <button v-for="g in groups" :key="g.id" type="button" class="chip" :aria-pressed="selected === g.id" @click="choose(g.id)">
+        <button
+          v-for="g in groups"
+          :key="g.id"
+          type="button"
+          class="chip"
+          :aria-pressed="selected === g.id"
+          @click="choose(g.id)"
+        >
           {{ g.name }}
         </button>
       </div>
@@ -124,15 +131,45 @@ function choose(groupId: string | null) {
 </template>
 
 <style scoped>
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.chip {
-  min-height: 40px; padding: 0 16px; border-radius: 20px; border: 0; background: #fff; font-size: 15px; font-weight: 500;
-  white-space: nowrap; cursor: pointer;
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.chip[aria-pressed='true'] { background: var(--plum); color: #fff; font-weight: 600; }
-.day-label { font-size: 15px; font-weight: 600; color: var(--muted); }
-.activity-row { cursor: default; }
-.activity-row__title { font-size: 16px; font-weight: 500; }
-.activity-row__sub { font-size: 13px; }
-.activity-row__time { font-size: 12px; color: var(--muted); }
+.chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 20px;
+  border: 0;
+  background: #fff;
+  font-size: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'] {
+  background: var(--plum);
+  color: #fff;
+  font-weight: 600;
+}
+.day-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.activity-row {
+  cursor: default;
+}
+.activity-row__title {
+  font-size: 16px;
+  font-weight: 500;
+}
+.activity-row__sub {
+  font-size: 13px;
+}
+.activity-row__time {
+  font-size: 12px;
+  color: var(--muted);
+}
 </style>

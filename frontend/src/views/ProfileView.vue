@@ -71,9 +71,13 @@ const subline = computed(() => {
   }
   if (period.value === 'week') {
     const diff = weekCents.value - lastWeekCents.value
-    return diff === 0 ? 'The same as last week' : `${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than last week`
+    return diff === 0
+      ? 'The same as last week'
+      : `${money(Math.abs(diff))} ${diff > 0 ? 'more' : 'less'} than last week`
   }
-  return daysLeft === 0 ? 'Last day of the month' : `With ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} of the month to go`
+  return daysLeft === 0
+    ? 'Last day of the month'
+    : `With ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} of the month to go`
 })
 
 function heat(cents: number) {
@@ -109,10 +113,14 @@ function saveBudget() {
   localStorage.setItem(budgetKey, String(budgetCents.value))
   editingBudget.value = false
 }
-const budgetUsed = computed(() => (budgetCents.value ? Math.min(100, Math.round((monthCents.value / budgetCents.value) * 100)) : 0))
+const budgetUsed = computed(() =>
+  budgetCents.value ? Math.min(100, Math.round((monthCents.value / budgetCents.value) * 100)) : 0,
+)
 const budgetLeft = computed(() => (budgetCents.value ? budgetCents.value - monthCents.value : 0))
 
-const sums = computed(() => totals((entries.value ?? []).map((e) => ({ currency: e.group.currency, status: e.status }))))
+const sums = computed(() =>
+  totals((entries.value ?? []).map((e) => ({ currency: e.group.currency, status: e.status }))),
+)
 
 const byGroup = computed(() => {
   const result = new Map<string, number>()
@@ -152,7 +160,13 @@ function signOut() {
         </button>
       </div>
       <div class="segmented" role="group" aria-label="Show spending for">
-        <button v-for="p in (['day', 'week', 'month'] as const)" :key="p" type="button" :aria-pressed="period === p" @click="period = p">
+        <button
+          v-for="p in ['day', 'week', 'month'] as const"
+          :key="p"
+          type="button"
+          :aria-pressed="period === p"
+          @click="period = p"
+        >
           {{ p === 'day' ? 'Day' : p === 'week' ? 'Week' : 'Month' }}
         </button>
       </div>
@@ -170,19 +184,38 @@ function signOut() {
 
         <ul v-if="period === 'day'" class="list">
           <li v-for="item in todayItems" :key="item.expense.id" class="row">
-            <span class="tile spending__tile" :style="{ background: tileColor(item.expense.groupId) }" aria-hidden="true"></span>
+            <span
+              class="tile spending__tile"
+              :style="{ background: tileColor(item.expense.groupId) }"
+              aria-hidden="true"
+            ></span>
             <span class="row__main">
               <span class="row__title">{{ item.expense.description }}</span>
-              <span class="row__sub">{{ (item.expense as Expense & { groupName: string }).groupName }}, your share</span>
+              <span class="row__sub"
+                >{{ (item.expense as Expense & { groupName: string }).groupName }}, your share</span
+              >
             </span>
             <span class="amount">{{ money(item.shareCents) }}</span>
           </li>
         </ul>
 
-        <div v-else-if="period === 'week'" class="chart" role="img" :aria-label="week.map((d) => `${weekdayShort(d.date)} ${money(d.cents)}`).join(', ')">
+        <div
+          v-else-if="period === 'week'"
+          class="chart"
+          role="img"
+          :aria-label="week.map((d) => `${weekdayShort(d.date)} ${money(d.cents)}`).join(', ')"
+        >
           <div v-for="d in week" :key="d.iso" class="chart__col">
-            <span class="chart__value" :style="{ visibility: d.isToday || d.cents === weekMax ? 'visible' : 'hidden' }">{{ money(d.cents) }}</span>
-            <span class="chart__bar" :class="{ 'chart__bar--today': d.isToday }" :style="{ height: `${Math.round((d.cents / weekMax) * 120)}px` }"></span>
+            <span
+              class="chart__value"
+              :style="{ visibility: d.isToday || d.cents === weekMax ? 'visible' : 'hidden' }"
+              >{{ money(d.cents) }}</span
+            >
+            <span
+              class="chart__bar"
+              :class="{ 'chart__bar--today': d.isToday }"
+              :style="{ height: `${Math.round((d.cents / weekMax) * 120)}px` }"
+            ></span>
             <span class="chart__label" :class="{ 'chart__label--today': d.isToday }">{{ weekdayShort(d.date) }}</span>
           </div>
         </div>
@@ -191,7 +224,11 @@ function signOut() {
           <div class="calendar__head" aria-hidden="true">
             <span v-for="d in ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']" :key="d">{{ d }}</span>
           </div>
-          <div class="calendar__grid" role="img" :aria-label="`${monthLong(today)}: darker yellow days are days you spent more`">
+          <div
+            class="calendar__grid"
+            role="img"
+            :aria-label="`${monthLong(today)}: darker yellow days are days you spent more`"
+          >
             <span
               v-for="(c, i) in cells"
               :key="i"
@@ -199,12 +236,14 @@ function signOut() {
               :class="{ 'calendar__day--today': c.isToday, 'calendar__day--future': c.isFuture }"
               :style="{ background: c.day === null || c.isFuture ? 'transparent' : heat(c.cents) }"
               :title="c.day ? `${c.day}: ${money(c.cents)}` : undefined"
-            >{{ c.day ?? '' }}</span>
+              >{{ c.day ?? '' }}</span
+            >
           </div>
         </div>
 
         <p v-if="otherCurrencyGroups" class="section__hint">
-          Shows expenses in {{ currency }} only. {{ otherCurrencyGroups }} {{ otherCurrencyGroups === 1 ? 'group uses' : 'groups use' }} another currency.
+          Shows expenses in {{ currency }} only. {{ otherCurrencyGroups }}
+          {{ otherCurrencyGroups === 1 ? 'group uses' : 'groups use' }} another currency.
         </p>
       </section>
 
@@ -220,20 +259,40 @@ function signOut() {
           </div>
           <form v-if="editingBudget" class="budget__form" @submit.prevent="saveBudget">
             <label for="budget-input" class="visually-hidden">Monthly budget in {{ currency }}</label>
-            <input id="budget-input" ref="budgetField" v-model="budgetInput" class="input" inputmode="decimal" :placeholder="`Monthly budget (${currency})`" />
+            <input
+              id="budget-input"
+              ref="budgetField"
+              v-model="budgetInput"
+              class="input"
+              inputmode="decimal"
+              :placeholder="`Monthly budget (${currency})`"
+            />
             <button type="submit" class="btn btn--primary">Save</button>
             <span v-if="budgetError" class="field__error">{{ budgetError }}</span>
           </form>
           <template v-else-if="budgetCents">
-            <div class="budget__bar" role="progressbar" aria-label="Budget used" aria-valuemin="0" aria-valuemax="100" :aria-valuenow="budgetUsed">
+            <div
+              class="budget__bar"
+              role="progressbar"
+              aria-label="Budget used"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              :aria-valuenow="budgetUsed"
+            >
               <span :style="{ width: `${budgetUsed}%` }"></span>
             </div>
             <div class="budget__numbers">
-              <span><b>{{ money(monthCents) }}</b> of {{ money(budgetCents) }} spent</span>
-              <span :class="budgetLeft >= 0 ? 'owed' : 'owe'">{{ budgetLeft >= 0 ? `${money(budgetLeft)} left` : `${money(-budgetLeft)} over` }}</span>
+              <span
+                ><b>{{ money(monthCents) }}</b> of {{ money(budgetCents) }} spent</span
+              >
+              <span :class="budgetLeft >= 0 ? 'owed' : 'owe'">{{
+                budgetLeft >= 0 ? `${money(budgetLeft)} left` : `${money(-budgetLeft)} over`
+              }}</span>
             </div>
           </template>
-          <p v-else class="section__hint">Set a monthly budget to see how much of it your share of shared costs uses.</p>
+          <p v-else class="section__hint">
+            Set a monthly budget to see how much of it your share of shared costs uses.
+          </p>
         </div>
 
         <div class="totals">
@@ -264,50 +323,231 @@ function signOut() {
 </template>
 
 <style scoped>
-.profile-head { display: flex; align-items: center; gap: 14px; }
+.profile-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
 .profile-avatar {
-  width: 60px; height: 60px; border-radius: 30px; background: var(--lilac); border: 3px solid #fff; color: #fff;
-  display: grid; place-items: center; font-size: 24px; font-weight: 700; flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 30px;
+  background: var(--lilac);
+  border: 3px solid #fff;
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  font-weight: 700;
+  flex: none;
 }
-.profile-head__text { flex: 1; min-width: 0; }
-.profile-head__text h1 { font-size: 24px; }
-.profile-head__text p { font-size: 15px; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
-.segmented { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px; border-radius: 22px; background: #fff; }
-.segmented button { min-height: 40px; border: 0; border-radius: 18px; background: transparent; font-size: 15px; font-weight: 600; cursor: pointer; }
-.segmented button[aria-pressed='true'] { background: var(--plum); color: #fff; }
-.spending { display: flex; flex-direction: column; gap: 10px; }
-.spending__headline { font-size: 22px; font-weight: 700; line-height: 1.3; }
-.spending__tile { width: 44px; height: 44px; border-radius: 14px; }
+.profile-head__text {
+  flex: 1;
+  min-width: 0;
+}
+.profile-head__text h1 {
+  font-size: 24px;
+}
+.profile-head__text p {
+  font-size: 15px;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 22px;
+  background: #fff;
+}
+.segmented button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--plum);
+  color: #fff;
+}
+.spending {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.spending__headline {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.spending__tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+}
 .chart {
-  height: 200px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; align-items: end;
-  padding: 12px; border-radius: 20px; background: var(--field);
+  height: 200px;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  align-items: end;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--field);
 }
-.chart__col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
-.chart__value { font-size: 11px; font-weight: 700; white-space: nowrap; }
-.chart__bar { width: 100%; max-width: 30px; min-height: 4px; border-radius: 10px 10px 4px 4px; background: var(--plum); }
-.chart__bar--today { background: var(--marigold); }
-.chart__label { font-size: 12px; }
-.chart__label--today { font-weight: 700; }
-.calendar { padding: 12px; border-radius: 20px; background: var(--field); display: flex; flex-direction: column; gap: 6px; }
-.calendar__head, .calendar__grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
-.calendar__head { text-align: center; font-size: 12px; font-weight: 600; color: var(--muted); }
-.calendar__day { height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 14px; font-weight: 500; }
-.calendar__day--today { border: 3px solid var(--plum); font-weight: 700; }
-.calendar__day--future { border: 2px dashed var(--field-line); color: var(--muted-light); }
-.money { display: flex; flex-direction: column; gap: 12px; }
-.budget { padding: 16px; border-radius: 20px; background: var(--marigold-soft); display: flex; flex-direction: column; gap: 10px; }
-.budget__head { display: flex; justify-content: space-between; align-items: center; }
-.budget__title { font-size: 17px; font-weight: 600; }
-.budget__form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.budget__form .field__error { grid-column: 1 / -1; }
-.budget__bar { height: 14px; border-radius: 7px; background: #fff; overflow: hidden; }
-.budget__bar span { display: block; height: 100%; border-radius: 7px; background: var(--plum); }
-.budget__numbers { display: flex; justify-content: space-between; font-size: 15px; gap: 8px; }
-.total-box--outlined { border: 2px solid var(--line); }
-.where__title { font-size: 17px; font-weight: 600; margin: 6px 0 2px; }
-.where { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 9px 0; }
-.where__tile { width: 40px; height: 40px; border-radius: 14px; }
-.where__main { display: flex; flex-direction: column; gap: 6px; font-size: 16px; font-weight: 500; }
-.where__track { height: 6px; border-radius: 3px; background: #f1edf8; }
-.where__track span { display: block; height: 6px; border-radius: 3px; background: var(--plum); }
+.chart__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+}
+.chart__value {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.chart__bar {
+  width: 100%;
+  max-width: 30px;
+  min-height: 4px;
+  border-radius: 10px 10px 4px 4px;
+  background: var(--plum);
+}
+.chart__bar--today {
+  background: var(--marigold);
+}
+.chart__label {
+  font-size: 12px;
+}
+.chart__label--today {
+  font-weight: 700;
+}
+.calendar {
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--field);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.calendar__head,
+.calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.calendar__head {
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.calendar__day {
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 500;
+}
+.calendar__day--today {
+  border: 3px solid var(--plum);
+  font-weight: 700;
+}
+.calendar__day--future {
+  border: 2px dashed var(--field-line);
+  color: var(--muted-light);
+}
+.money {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.budget {
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--marigold-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.budget__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.budget__title {
+  font-size: 17px;
+  font-weight: 600;
+}
+.budget__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.budget__form .field__error {
+  grid-column: 1 / -1;
+}
+.budget__bar {
+  height: 14px;
+  border-radius: 7px;
+  background: #fff;
+  overflow: hidden;
+}
+.budget__bar span {
+  display: block;
+  height: 100%;
+  border-radius: 7px;
+  background: var(--plum);
+}
+.budget__numbers {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  gap: 8px;
+}
+.total-box--outlined {
+  border: 2px solid var(--line);
+}
+.where__title {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 6px 0 2px;
+}
+.where {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+}
+.where__tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+}
+.where__main {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 16px;
+  font-weight: 500;
+}
+.where__track {
+  height: 6px;
+  border-radius: 3px;
+  background: #f1edf8;
+}
+.where__track span {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--plum);
+}
 </style>

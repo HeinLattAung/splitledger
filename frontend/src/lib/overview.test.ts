@@ -29,7 +29,11 @@ describe('groupStatus', () => {
   })
 
   it('distinguishes you being even from everyone being even', () => {
-    const settled = { ...balances, balances: balances.balances.map((b) => ({ ...b, netBalance: 0 })), suggestedTransfers: [] }
+    const settled = {
+      ...balances,
+      balances: balances.balances.map((b) => ({ ...b, netBalance: 0 })),
+      suggestedTransfers: [],
+    }
     expect(groupStatus(settled, 'hein').sentence).toBe('Everyone is settled up')
   })
 })
@@ -48,20 +52,56 @@ describe('totals', () => {
 
 describe('describeActivity', () => {
   const expense = {
-    id: 'e1', groupId: 'g1', description: 'Tram tickets', totalAmount: 60, currency: 'EUR', expenseDate: '2026-11-29',
-    paidBy: { userId: 'mai', fullName: 'Mai' }, createdBy: 'mai', createdAt: '', version: 0, splits: [],
+    id: 'e1',
+    groupId: 'g1',
+    description: 'Tram tickets',
+    totalAmount: 60,
+    currency: 'EUR',
+    expenseDate: '2026-11-29',
+    paidBy: { userId: 'mai', fullName: 'Mai' },
+    createdBy: 'mai',
+    createdAt: '',
+    version: 0,
+    splits: [],
   }
-  const item = (type: ActivityItem['type'], data: unknown, actor = { userId: 'mai', fullName: 'Mai' }): ActivityItem =>
-    ({ id: 'a', type, actor, occurredAt: '2026-11-29T10:00:00Z', data: data as Record<string, unknown> })
+  const item = (
+    type: ActivityItem['type'],
+    data: unknown,
+    actor = { userId: 'mai', fullName: 'Mai' },
+  ): ActivityItem => ({
+    id: 'a',
+    type,
+    actor,
+    occurredAt: '2026-11-29T10:00:00Z',
+    data: data as Record<string, unknown>,
+  })
 
   it('describes an edit with the old amount', () => {
-    const line = describeActivity(item('EXPENSE_UPDATED', { before: { ...expense, totalAmount: 55 }, after: expense }), 'hein', 'Lisbon trip')
-    expect(line).toEqual({ title: 'Mai changed Tram tickets', detail: 'Lisbon trip, was €55.00', amount: '€60.00', struck: false })
+    const line = describeActivity(
+      item('EXPENSE_UPDATED', { before: { ...expense, totalAmount: 55 }, after: expense }),
+      'hein',
+      'Lisbon trip',
+    )
+    expect(line).toEqual({
+      title: 'Mai changed Tram tickets',
+      detail: 'Lisbon trip, was €55.00',
+      amount: '€60.00',
+      struck: false,
+    })
   })
 
   it('uses "You" for the signed-in user and strikes undone payments', () => {
-    const settlement = { payer: { userId: 'thura', fullName: 'Thura' }, payee: { userId: 'hein', fullName: 'Hein' }, amount: 56.66, currency: 'EUR' }
-    const line = describeActivity(item('SETTLEMENT_DELETED', settlement, { userId: 'hein', fullName: 'Hein' }), 'hein', 'Lisbon trip')
+    const settlement = {
+      payer: { userId: 'thura', fullName: 'Thura' },
+      payee: { userId: 'hein', fullName: 'Hein' },
+      amount: 56.66,
+      currency: 'EUR',
+    }
+    const line = describeActivity(
+      item('SETTLEMENT_DELETED', settlement, { userId: 'hein', fullName: 'Hein' }),
+      'hein',
+      'Lisbon trip',
+    )
     expect(line.title).toBe('You undid a payment')
     expect(line.detail).toBe('Lisbon trip, Thura to you')
     expect(line.struck).toBe(true)
@@ -69,7 +109,9 @@ describe('describeActivity', () => {
 
   it('describes joining through an invite link', () => {
     const joined = { groupId: 'g1', member: { userId: 'thura', fullName: 'Thura' }, via: 'INVITE_LINK' }
-    expect(describeActivity(item('MEMBER_JOINED', joined), 'hein', 'Lisbon trip').title).toBe('Thura joined Lisbon trip')
+    expect(describeActivity(item('MEMBER_JOINED', joined), 'hein', 'Lisbon trip').title).toBe(
+      'Thura joined Lisbon trip',
+    )
   })
 })
 
@@ -93,7 +135,15 @@ describe('spending', () => {
     const byDay = myDailyShares(expenses, 'hein')
     const today = new Date(2026, 10, 29)
     const week = weekTotals(byDay, today)
-    expect(week.map((d) => d.iso)).toEqual(['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29'])
+    expect(week.map((d) => d.iso)).toEqual([
+      '2026-11-23',
+      '2026-11-24',
+      '2026-11-25',
+      '2026-11-26',
+      '2026-11-27',
+      '2026-11-28',
+      '2026-11-29',
+    ])
     expect(week[6]).toMatchObject({ cents: 1446, isToday: true })
     const cells = monthCells(byDay, today)
     expect(cells.slice(0, 6).every((c) => c.day === null)).toBe(true) // 1 Nov 2026 is a Sunday
@@ -123,7 +173,15 @@ describe('groupLook', () => {
 })
 
 describe('byPerson', () => {
-  const flat: GroupSummary = { id: 'flat', name: 'Flat', description: null, currency: 'EUR', icon: null, role: 'OWNER', createdAt: '' }
+  const flat: GroupSummary = {
+    id: 'flat',
+    name: 'Flat',
+    description: null,
+    currency: 'EUR',
+    icon: null,
+    role: 'OWNER',
+    createdAt: '',
+  }
   const trip = { ...flat, id: 'trip', name: 'Trip' }
   const t = (group: GroupSummary, from: string, to: string, amount: number): MyTransfer => ({
     group,
