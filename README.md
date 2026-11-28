@@ -1,6 +1,6 @@
 # SplitLedger
 
-[![CI](https://github.com/HeinLattAung/Expense-Tracker-/actions/workflows/ci.yml/badge.svg)](https://github.com/HeinLattAung/Expense-Tracker-/actions/workflows/ci.yml)
+[![CI](https://github.com/HeinLattAung/splitledger/actions/workflows/ci.yml/badge.svg)](https://github.com/HeinLattAung/splitledger/actions/workflows/ci.yml)
 
 An app for splitting shared expenses within groups — who paid, who owes what, and the fewest payments that settle everyone up. A Spring Boot 4 REST API (PostgreSQL, Redis) with a mobile-first Vue 3 web app, built with a focus on correct money handling, safe retries and reliable event publishing.
 
