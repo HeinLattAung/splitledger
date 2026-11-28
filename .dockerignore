@@ -1,0 +1,10 @@
+# Only the backend sources go into the image.
+target/
+frontend/
+scripts/
+.git/
+.github/
+.idea/
+.vscode/
+*.md
+docker-compose.yml

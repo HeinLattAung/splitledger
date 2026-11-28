@@ -1,10 +1,11 @@
 spring:
   application:
     name: splitledger
+  # Local defaults match docker-compose.yml; a deployment sets the DB_* variables (see render.yaml).
   datasource:
-    url: jdbc:postgresql://localhost:5432/splitledger
-    username: splitledger_user
-    password: splitledger_password
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:splitledger}
+    username: ${DB_USER:splitledger_user}
+    password: ${DB_PASSWORD:splitledger_password}
     driver-class-name: org.postgresql.Driver
   flyway:
     enabled: true
@@ -18,14 +19,17 @@ spring:
     open-in-view: false
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
       # Fail fast: a write with an Idempotency-Key gets a 503 instead of hanging if Redis is down.
       timeout: 2s
       connect-timeout: 2s
 
 server:
-  port: 8080
+  # Hosting platforms such as Render tell the app which port to listen on.
+  port: ${PORT:8080}
+  # Behind the platform's HTTPS proxy, trust its X-Forwarded-* headers.
+  forward-headers-strategy: framework
 
 splitledger:
   jwt:

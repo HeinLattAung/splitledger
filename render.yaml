@@ -1,0 +1,57 @@
+# Render Blueprint: the SplitLedger API with its PostgreSQL database and Redis.
+# In Render: New > Blueprint, pick this repository, and Render creates all three.
+# The web app (frontend/) is deployed separately on Vercel; see frontend/vercel.json.
+
+services:
+  - type: web
+    name: splitledger-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: SPLITLEDGER_JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        fromDatabase:
+          name: splitledger-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: splitledger-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: splitledger-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: splitledger-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: splitledger-db
+          property: password
+      - key: REDIS_HOST
+        fromService:
+          type: keyvalue
+          name: splitledger-redis
+          property: host
+      - key: REDIS_PORT
+        fromService:
+          type: keyvalue
+          name: splitledger-redis
+          property: port
+
+  - type: keyvalue
+    name: splitledger-redis
+    plan: free
+    # Only the API (inside Render's private network) may connect.
+    ipAllowList: []
+
+databases:
+  - name: splitledger-db
+    plan: free
+    databaseName: splitledger
+    user: splitledger_user

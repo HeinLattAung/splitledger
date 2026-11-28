@@ -220,6 +220,27 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./
 | `splitledger.outbox.batch-size` | `50` | Events claimed per transaction |
 | `splitledger.outbox.max-retries` | `5` | Failed attempts before an event becomes `FAILED` |
 
+## Deployment
+
+The API, PostgreSQL and Redis run on [Render](https://render.com); the web app runs on [Vercel](https://vercel.com).
+
+| File | What it does |
+|---|---|
+| [`Dockerfile`](Dockerfile) | Builds the API with the Maven wrapper and runs it on a Java 21 runtime as a non-root user, with the heap sized for a 512 MB container. |
+| [`render.yaml`](render.yaml) | Render Blueprint: the API (Docker), a PostgreSQL database and a Redis-compatible Key Value store. It wires the database and Redis settings into the API and generates the JWT signing key. |
+| [`frontend/vercel.json`](frontend/vercel.json) | Sends `/api/*` from the web app to the API on Render, so the browser only ever talks to one origin (no CORS), and serves `index.html` for every page route. |
+
+The API reads its settings from environment variables, with local defaults: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `SPLITLEDGER_JWT_SECRET` and `PORT`.
+
+To deploy a copy:
+
+1. In Render, choose **New > Blueprint** and pick this repository. Render creates `splitledger-api`, `splitledger-db` and `splitledger-redis`.
+2. If Render gives the API a different address than `https://splitledger-api.onrender.com`, put that address in `frontend/vercel.json`.
+3. In Vercel, import this repository and set **Root Directory** to `frontend`.
+4. Optional demo data: `SPLITLEDGER_API=https://<your-api>.onrender.com node scripts/seed-demo.mjs`
+
+On Render's free plan the API sleeps after a while without traffic, so the first request after a pause takes about a minute.
+
 ## API
 
 Every endpoint except health, register, login and the API docs requires `Authorization: Bearer <token>`. The full, always-current reference is Swagger UI at `/swagger-ui.html`.
