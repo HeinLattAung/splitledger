@@ -235,7 +235,7 @@ The API reads its settings from environment variables, with local defaults: `DB_
 To deploy a copy:
 
 1. In Render, choose **New > Blueprint** and pick this repository. Render creates `splitledger-api`, `splitledger-db` and `splitledger-redis`.
-2. If Render gives the API a different address than `https://splitledger-api.onrender.com`, put that address in `frontend/vercel.json`.
+2. Put the API's Render address (shown under the service name) in `frontend/vercel.json`.
 3. In Vercel, import this repository and set **Root Directory** to `frontend`.
 4. Optional demo data: `SPLITLEDGER_API=https://<your-api>.onrender.com node scripts/seed-demo.mjs`
 
