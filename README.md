@@ -2,7 +2,21 @@
 
 [![CI](https://github.com/HeinLattAung/Expense-Tracker-/actions/workflows/ci.yml/badge.svg)](https://github.com/HeinLattAung/Expense-Tracker-/actions/workflows/ci.yml)
 
-A REST API for splitting shared expenses within groups — who paid, who owes what, and the fewest payments that settle everyone up. Built with Spring Boot 4, PostgreSQL and Redis, with a focus on correct money handling, safe retries and reliable event publishing.
+An app for splitting shared expenses within groups — who paid, who owes what, and the fewest payments that settle everyone up. A Spring Boot 4 REST API (PostgreSQL, Redis) with a mobile-first Vue 3 web app, built with a focus on correct money handling, safe retries and reliable event publishing.
+
+## The web app
+
+`frontend/` is a Vue 3 + TypeScript single-page app (Vite, Vue Router) designed mobile-first:
+
+- **Groups** — what you're owed and owe across all groups, and each group's status in a sentence ("Thura owes you €56.66").
+- **Group page** — who owes what, the fewest payments to settle up (**Record payment**, with **Undo**), and the expense list.
+- **Add / edit expense** — split equally or by exact amounts, with a live preview that uses the backend's rounding rule ("you take the extra cent because you paid") and a running "still to share out" total. Creating sends an `Idempotency-Key`; editing sends the expense's `version`, and if someone else saved first the sheet reloads their version, says who changed it and highlights what changed.
+- **Activity** — everything that happened, across groups or filtered to one, with paging.
+- **Payments** — everything you owe or are owed, across every group.
+- **Profile** — your share of spending by day, week (bar chart) and month (calendar), a monthly budget, and where the money went.
+- **Invites** — owners make a link to copy or share; opening it signed out leads through sign-up and straight into the group.
+
+Payments, Profile and the all-groups activity feed are assembled in the browser from the per-group endpoints, and the monthly budget is stored on the device; dedicated API endpoints for these are a natural next step.
 
 ## Key engineering features
 
@@ -92,8 +106,9 @@ All errors are returned as RFC 7807 `ProblemDetail` JSON (`GlobalExceptionHandle
 | Cache / idempotency store | Redis 7 |
 | Auth | JWT (jjwt 0.13), BCrypt |
 | API docs | springdoc-openapi 3 (Swagger UI) |
-| Testing | JUnit 5, Mockito, AssertJ, MockMvc, Testcontainers 2 |
-| Build | Maven (wrapper included) |
+| Frontend | Vue 3, TypeScript, Vite, Vue Router, Rubik (self-hosted) |
+| Testing | JUnit 5, Mockito, AssertJ, MockMvc, Testcontainers 2; Vitest for the frontend |
+| Build | Maven (wrapper included); npm for the frontend |
 
 ## Project layout
 
@@ -124,6 +139,12 @@ src/main/resources
 src/test/java/com/splitledger
 ├── …/*Test.java          unit and @WebMvcTest slice tests, per package
 └── it/                   Testcontainers integration tests (*IT.java)
+
+frontend/src
+├── api/                  Typed API client (ProblemDetail errors, Idempotency-Key) and response types
+├── views/                Sign in, Groups, Group, Activity, Payments, Profile, Join
+├── components/           Menu bar, bottom sheet, expense / invite / new-group sheets, toasts
+└── lib/                  Money and split maths (mirrors the backend), dates, activity sentences, spending totals
 ```
 
 ## Running locally
@@ -144,6 +165,16 @@ src/test/java/com/splitledger
    ```
    → `{"status":"UP","db":"UP"}`
 4. Explore the API in your browser at <http://localhost:8080/swagger-ui.html>.
+5. Start the web app (Node.js 20 or newer) and open <http://localhost:5173>. Vite proxies `/api` to the backend on port 8080.
+   ```bash
+   cd frontend
+   ```
+   ```bash
+   npm install
+   ```
+   ```bash
+   npm run dev
+   ```
 
 `application.yml` contains a JWT signing key **for local development only**. Set `SPLITLEDGER_JWT_SECRET` (a Base64 key of at least 256 bits) anywhere else.
 
@@ -161,7 +192,12 @@ Unit tests plus the Testcontainers integration tests (Docker must be running; wi
 
 Surefire runs `*Test` classes during `test`; Failsafe runs `*IT` classes during `integration-test`, so `./mvnw test` never touches Docker.
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` — unit and integration tests — on every push to `main` and on every pull request.
+Frontend unit tests (split and money maths, activity sentences, spending totals) and the type-checked production build:
+```bash
+cd frontend && npm test && npm run build
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` (unit and integration tests) and the frontend's tests, type-check and build on every push to `main` and on every pull request.
 
 ### Configuration
 

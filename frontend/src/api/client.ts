@@ -1,0 +1,131 @@
+import { auth } from '../auth'
+import type {
+  ActivityPage,
+  AuthResponse,
+  Expense,
+  ExpenseInput,
+  GroupBalances,
+  GroupDetail,
+  GroupSummary,
+  InviteAccepted,
+  InviteCreated,
+  InvitePreview,
+  Member,
+  Problem,
+  Settlement,
+} from './types'
+
+const BASE = import.meta.env.VITE_API_URL ?? '/api'
+
+/** An API error with the server's RFC 7807 problem details. */
+export class ApiError extends Error {
+  readonly status: number
+  readonly problem: Problem
+
+  constructor(status: number, problem: Problem) {
+    super(problem.detail ?? problem.title ?? `Request failed (${status})`)
+    this.status = status
+    this.problem = problem
+  }
+
+  /** Field-level validation messages, e.g. { email: 'must be a well-formed email address' }. */
+  get fieldErrors(): Record<string, string> {
+    return this.problem.errors ?? {}
+  }
+}
+
+let onUnauthorized: () => void = () => {}
+
+/** Called when the server rejects our token, so the app can send the user to sign in. */
+export function setUnauthorizedHandler(handler: () => void) {
+  onUnauthorized = handler
+}
+
+interface RequestOptions {
+  body?: unknown
+  idempotencyKey?: string
+}
+
+async function request<T>(method: string, path: string, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (options.body !== undefined) headers['Content-Type'] = 'application/json'
+  if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey
+  const token = auth.token
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let response: Response
+  try {
+    response = await fetch(BASE + path, {
+      method,
+      headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    })
+  } catch {
+    throw new ApiError(0, { title: 'Offline', detail: "Can't reach SplitLedger. Check your connection and try again." })
+  }
+
+  if (response.status === 204) return undefined as T
+  const text = await response.text()
+  const json = text ? JSON.parse(text) : undefined
+
+  if (!response.ok) {
+    if (response.status === 401 && token) {
+      auth.signOut()
+      onUnauthorized()
+    }
+    throw new ApiError(response.status, (json as Problem) ?? {})
+  }
+  return json as T
+}
+
+/** A fresh key per user action, so a retried request can't create a duplicate. */
+export function newIdempotencyKey(): string {
+  return crypto.randomUUID()
+}
+
+export const api = {
+  register: (body: { email: string; password: string; fullName: string; defaultCurrency: string }) =>
+    request<AuthResponse>('POST', '/auth/register', { body }),
+  login: (body: { email: string; password: string }) => request<AuthResponse>('POST', '/auth/login', { body }),
+
+  groups: () => request<GroupSummary[]>('GET', '/groups'),
+  group: (groupId: string) => request<GroupDetail>('GET', `/groups/${groupId}`),
+  createGroup: (body: { name: string; currency?: string; description?: string }) =>
+    request<GroupDetail>('POST', '/groups', { body }),
+  addMember: (groupId: string, email: string) =>
+    request<Member>('POST', `/groups/${groupId}/members`, { body: { email } }),
+
+  expenses: (groupId: string) => request<Expense[]>('GET', `/groups/${groupId}/expenses`),
+  createExpense: (groupId: string, body: ExpenseInput, idempotencyKey: string) =>
+    request<Expense>('POST', `/groups/${groupId}/expenses`, { body, idempotencyKey }),
+  updateExpense: (groupId: string, expenseId: string, body: ExpenseInput & { version: number }) =>
+    request<Expense>('PUT', `/groups/${groupId}/expenses/${expenseId}`, { body }),
+  deleteExpense: (groupId: string, expenseId: string) =>
+    request<void>('DELETE', `/groups/${groupId}/expenses/${expenseId}`),
+
+  balances: (groupId: string) => request<GroupBalances>('GET', `/groups/${groupId}/balances`),
+
+  settlements: (groupId: string) => request<Settlement[]>('GET', `/groups/${groupId}/settlements`),
+  recordSettlement: (
+    groupId: string,
+    body: { payerId: string; payeeId: string; amount: number; settlementDate: string; note?: string },
+    idempotencyKey: string,
+  ) => request<Settlement>('POST', `/groups/${groupId}/settlements`, { body, idempotencyKey }),
+  deleteSettlement: (groupId: string, settlementId: string) =>
+    request<void>('DELETE', `/groups/${groupId}/settlements/${settlementId}`),
+
+  activity: (groupId: string, params: { limit?: number; before?: string } = {}) => {
+    const query = new URLSearchParams()
+    if (params.limit) query.set('limit', String(params.limit))
+    if (params.before) query.set('before', params.before)
+    const qs = query.toString()
+    return request<ActivityPage>('GET', `/groups/${groupId}/activity${qs ? `?${qs}` : ''}`)
+  },
+
+  createInvite: (groupId: string, expiresInDays: number) =>
+    request<InviteCreated>('POST', `/groups/${groupId}/invites`, { body: { expiresInDays } }),
+  revokeInvite: (groupId: string, inviteId: string) =>
+    request<void>('DELETE', `/groups/${groupId}/invites/${inviteId}`),
+  previewInvite: (code: string) => request<InvitePreview>('GET', `/invites/${encodeURIComponent(code)}`),
+  acceptInvite: (code: string) => request<InviteAccepted>('POST', `/invites/${encodeURIComponent(code)}/accept`),
+}
