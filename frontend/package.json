@@ -10,9 +10,10 @@
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write src/ scripts/ *.ts *.js *.json",
-    "format:check": "prettier --check src/ scripts/ *.ts *.js *.json",
-    "screenshots": "node scripts/screenshots.mjs"
+    "format": "prettier --write src/ scripts/ e2e/ *.ts *.js *.json",
+    "format:check": "prettier --check src/ scripts/ e2e/ *.ts *.js *.json",
+    "screenshots": "node scripts/screenshots.mjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource/rubik": "^5.3.0",
@@ -20,6 +21,7 @@
     "vue-router": "^5.5.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "@vitejs/plugin-vue": "^6.0.11",
     "@vue/eslint-config-prettier": "^10.2.0",
@@ -27,7 +29,6 @@
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.12.1",
-    "playwright-core": "^1.65.1",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

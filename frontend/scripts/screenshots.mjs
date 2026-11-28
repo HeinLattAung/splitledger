@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { chromium } from 'playwright-core'
+import { chromium } from '@playwright/test'
 
 const APP = process.env.SPLITLEDGER_APP ?? 'http://localhost:5173'
 const OUT = resolve(import.meta.dirname, '../../docs')

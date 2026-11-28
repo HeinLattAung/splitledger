@@ -78,3 +78,67 @@ jobs:
             target/surefire-reports/
             target/failsafe-reports/
           retention-days: 7
+
+  e2e:
+    name: End-to-end tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # The API's defaults (application.yml) match these, so no extra configuration is needed.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: splitledger
+          POSTGRES_USER: splitledger_user
+          POSTGRES_PASSWORD: splitledger_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U splitledger_user -d splitledger"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build the API
+        run: ./mvnw -B -ntp -DskipTests package
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies and the browser
+        working-directory: frontend
+        run: npm ci --no-fund --no-audit && npx playwright install --with-deps chromium
+
+      # Playwright starts the API jar and the web app itself (see frontend/playwright.config.ts).
+      - name: Run end-to-end tests
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7

@@ -223,11 +223,16 @@ Frontend lint (ESLint), formatting check (Prettier), unit tests (split and money
 cd frontend && npm run lint && npm run format:check && npm test && npm run build
 ```
 
+End-to-end tests ([Playwright](https://playwright.dev), in `frontend/e2e/`) drive the real web app and API in a phone-sized browser: a new user signs up, creates a group, adds a friend, splits €30.01 (checking that the payer takes the extra cent), records the payment and undoes it; someone without an account joins a group from an invite link; and a wrong password shows a clear message. With the API and web app running locally (Playwright starts them if they aren't), and Google Chrome installed:
+```bash
+cd frontend && npm run test:e2e
+```
+
 `npm run format` formats the frontend code with Prettier, and `npm run lint:fix` fixes what ESLint can.
 
 `npm run screenshots` re-takes the README screenshots and `docs/demo.gif` from the app running locally with demo data (it needs Google Chrome and ffmpeg).
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` (unit and integration tests) and the frontend's lint, formatting check, tests, type-check and build on every push to `main` and on every pull request.
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` (unit and integration tests), the frontend's lint, formatting check, tests, type-check and build, and the Playwright end-to-end tests against PostgreSQL and Redis service containers, on every push to `main` and on every pull request.
 
 ### Configuration
 
