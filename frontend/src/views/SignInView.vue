@@ -53,6 +53,7 @@ async function submit() {
     <div class="signin__intro">
       <span class="wordmark">SplitLedger</span>
       <h1>Share costs with friends without the awkward maths.</h1>
+      <p class="signin__lead">Add what everyone paid. SplitLedger works out who owes whom, in the fewest payments.</p>
       <div class="signin__cards" aria-hidden="true">
         <div class="signin__card signin__card--a">
           <span class="avatar" style="background: var(--tile-blue)">T</span>
@@ -63,6 +64,11 @@ async function submit() {
           <span class="avatar" style="background: var(--tile-mint)">S</span>
           <span>You owe Sam</span>
           <b class="owe">€12.40</b>
+        </div>
+        <div class="signin__card signin__card--c">
+          <span class="avatar" style="background: var(--tile-sun)">✓</span>
+          <span>Lisbon trip settled in 3 payments</span>
+          <b></b>
         </div>
       </div>
     </div>
@@ -146,6 +152,11 @@ async function submit() {
   line-height: 1.12;
   font-weight: 700;
 }
+.signin__lead {
+  font-size: 17px;
+  line-height: 1.45;
+  max-width: 34em;
+}
 .signin__cards {
   display: flex;
   flex-direction: column;
@@ -176,6 +187,12 @@ async function submit() {
 .signin__card--b {
   transform: rotate(1.2deg);
   margin-left: 28px;
+}
+/* The third card only fits on wide screens. */
+.signin__card--c {
+  display: none;
+  transform: rotate(-0.8deg);
+  margin-left: 8px;
 }
 .signin__form {
   margin-top: auto;
@@ -229,5 +246,64 @@ async function submit() {
   min-height: 0;
   font-size: 15px;
   font-weight: 600;
+}
+
+/* Tablets: keep the form a comfortable width instead of stretching edge to edge. */
+@media (min-width: 600px) {
+  .signin__intro {
+    padding: 56px max(24px, calc((100% - 560px) / 2)) 36px;
+  }
+  .signin__form {
+    padding: 32px max(24px, calc((100% - 440px) / 2)) 40px;
+  }
+}
+
+/* Wide screens: the marigold story on the left, the form centred on the right. */
+@media (min-width: 900px) {
+  .signin {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  }
+  .signin__intro {
+    justify-content: center;
+    gap: 24px;
+    padding: 64px clamp(40px, 6vw, 96px);
+  }
+  .signin__intro .wordmark {
+    font-size: 22px;
+  }
+  .signin__intro h1 {
+    font-size: clamp(40px, 4vw, 56px);
+    line-height: 1.05;
+    max-width: 12em;
+  }
+  .signin__lead {
+    font-size: 19px;
+  }
+  .signin__cards {
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .signin__card {
+    max-width: 380px;
+    padding: 14px 16px;
+    font-size: 16px;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px -18px rgba(45, 30, 79, 0.45);
+  }
+  .signin__card--c {
+    display: grid;
+  }
+  .signin__form {
+    margin: 0;
+    border-radius: 0;
+    justify-content: center;
+    padding: 64px max(48px, calc((100% - 400px) / 2));
+    gap: 16px;
+  }
+  .signin__form h2 {
+    font-size: 30px;
+    margin-bottom: 4px;
+  }
 }
 </style>

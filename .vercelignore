@@ -1,0 +1,5 @@
+/target
+/src
+/.mvn
+/scripts
+node_modules

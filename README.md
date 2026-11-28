@@ -4,6 +4,8 @@
 
 An app for splitting shared expenses within groups — who paid, who owes what, and the fewest payments that settle everyone up. A Spring Boot 4 REST API (PostgreSQL, Redis) with a mobile-first Vue 3 web app, built with a focus on correct money handling, safe retries and reliable event publishing.
 
+**Live demo:** <https://splitledger-kohl.vercel.app>. Sign in as `alex@demo.splitledger.test` with the password `demo-pass-123`. The API runs on Render's free plan, so the first request after a quiet spell can take about a minute while it wakes up.
+
 ## The web app
 
 `frontend/` is a Vue 3 + TypeScript single-page app (Vite, Vue Router), designed mobile-first with a sidebar layout on wide screens and light and dark themes:
