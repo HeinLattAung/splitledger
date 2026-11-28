@@ -1,5 +1,7 @@
 # SplitLedger
 
+[![CI](https://github.com/HeinLattAung/Expense-Tracker-/actions/workflows/ci.yml/badge.svg)](https://github.com/HeinLattAung/Expense-Tracker-/actions/workflows/ci.yml)
+
 A REST API for splitting shared expenses within groups — who paid, who owes what, and the fewest payments that settle everyone up. Built with Spring Boot 4, PostgreSQL and Redis, with a focus on correct money handling, safe retries and reliable event publishing.
 
 ## Key engineering features
@@ -132,6 +134,8 @@ Unit tests plus the Testcontainers integration tests (Docker must be running; wi
 ```
 
 Surefire runs `*Test` classes during `test`; Failsafe runs `*IT` classes during `integration-test`, so `./mvnw test` never touches Docker.
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` — unit and integration tests — on every push to `main` and on every pull request.
 
 ### Configuration
 
