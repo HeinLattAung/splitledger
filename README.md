@@ -6,6 +6,10 @@ An app for splitting shared expenses within groups — who paid, who owes what, 
 
 **Live demo:** <https://splitledger-kohl.vercel.app>. Sign in as `alex@demo.splitledger.test` with the password `demo-pass-123`. The API runs on Render's free plan, so the first request after a quiet spell can take about a minute while it wakes up.
 
+<p align="center">
+  <img src="docs/demo.gif" width="300" alt="Walkthrough on a phone: the groups list, a group's balances and expenses, adding an expense with a live split preview, payments combined per person, the spending profile, and switching to dark mode.">
+</p>
+
 ## The web app
 
 `frontend/` is a Vue 3 + TypeScript single-page app (Vite, Vue Router), designed mobile-first with a sidebar layout on wide screens and light and dark themes:
@@ -17,6 +21,20 @@ An app for splitting shared expenses within groups — who paid, who owes what, 
 - **Payments** — one line per person, netted across every group, with each group's payment (or all of them at once) a tap away.
 - **Profile** — your share of spending by day, week (bar chart) and month (calendar), a monthly budget, where the money went, and the colour theme (automatic, light or dark).
 - **Invites** — owners make a link to copy or share; opening it signed out leads through sign-up and straight into the group.
+
+### Screenshots
+
+| Groups | Group | Payments | Profile |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/phone-groups.png" width="190" alt="Groups list with totals owed and owing"> | <img src="docs/screenshots/phone-group.png" width="190" alt="Lisbon trip group: who owes what and settle-up payments"> | <img src="docs/screenshots/phone-payments.png" width="190" alt="Payments combined per person, with one person's groups opened"> | <img src="docs/screenshots/phone-profile.png" width="190" alt="Weekly spending chart and money management"> |
+
+On wide screens the tab bar becomes a sidebar and the group page uses two columns. Every screen also has a dark theme.
+
+<img src="docs/screenshots/desktop-group.png" alt="Group page on a laptop: balances and settle-up beside the expense list">
+
+| Sign in | Dark theme |
+|:---:|:---:|
+| <img src="docs/screenshots/desktop-signin.png" alt="Sign-in page with the introduction beside the form"> | <img src="docs/screenshots/desktop-payments-dark.png" alt="Payments page in the dark theme"> |
 
 Payments, Profile and the all-groups activity feed are assembled in the browser from the per-group endpoints, and the monthly budget is stored on the device; dedicated API endpoints for these are a natural next step.
 
@@ -206,6 +224,8 @@ cd frontend && npm run lint && npm run format:check && npm test && npm run build
 ```
 
 `npm run format` formats the frontend code with Prettier, and `npm run lint:fix` fixes what ESLint can.
+
+`npm run screenshots` re-takes the README screenshots and `docs/demo.gif` from the app running locally with demo data (it needs Google Chrome and ffmpeg).
 
 GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs `./mvnw verify` (unit and integration tests) and the frontend's lint, formatting check, tests, type-check and build on every push to `main` and on every pull request.
 

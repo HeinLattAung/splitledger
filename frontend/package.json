@@ -10,8 +10,9 @@
     "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "format": "prettier --write src/ *.ts *.js *.json",
-    "format:check": "prettier --check src/ *.ts *.js *.json"
+    "format": "prettier --write src/ scripts/ *.ts *.js *.json",
+    "format:check": "prettier --check src/ scripts/ *.ts *.js *.json",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "dependencies": {
     "@fontsource/rubik": "^5.3.0",
@@ -26,6 +27,7 @@
     "@vue/tsconfig": "^0.9.1",
     "eslint": "^10.16.0",
     "eslint-plugin-vue": "^10.12.1",
+    "playwright-core": "^1.65.1",
     "prettier": "^3.10.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",

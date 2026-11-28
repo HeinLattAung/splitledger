@@ -3,3 +3,4 @@
 /.mvn
 /scripts
 node_modules
+/docs
