@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.TestPropertySource;
 
-/** Browsers may call the API cross-origin only from the configured development origin. */
+/** When an allow-list is set, browsers may call the API cross-origin only from those origins. */
+@TestPropertySource(properties = "splitledger.cors.allowed-origins=http://localhost:8081")
 class CorsIT extends AbstractPostgresIT {
 
     private ResponseEntity<Void> preflight(String origin) {

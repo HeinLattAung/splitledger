@@ -33,9 +33,11 @@ server:
 
 splitledger:
   cors:
-    # Browser origins allowed to call the API cross-origin, comma-separated. The default is the
-    # mobile app's web preview (npx expo start --web). The Vue app uses a same-origin proxy instead.
-    allowed-origins: ${SPLITLEDGER_CORS_ORIGINS:http://localhost:8081}
+    # Browser origins allowed to call the API cross-origin, comma-separated. Empty (the default) turns
+    # CORS handling off, which the web app needs: its proxies (Vite locally, Vercel live) forward the
+    # page's Origin header. Set it only to try the mobile app in a browser, and include the web app's
+    # origin too, e.g. http://localhost:8081,http://localhost:5173.
+    allowed-origins: ${SPLITLEDGER_CORS_ORIGINS:}
   jwt:
     # Base64-encoded HMAC-SHA key (at least 256 bits). The fallback is for local
     # development ONLY: set SPLITLEDGER_JWT_SECRET in any shared or deployed environment.

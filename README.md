@@ -54,7 +54,7 @@ Try it on an Android phone:
    ```
 3. Scan the QR code it shows with Expo Go. Your phone and computer need to be on the same Wi-Fi (or add `--tunnel`).
 
-It uses the live API by default. To use a backend on your computer instead, start it with `EXPO_PUBLIC_API_URL=http://<your computer's network address>:8080/api npx expo start`; on a phone, `localhost` means the phone itself. `npm run web` shows the app in a browser, against the local API (which allows that origin through `SPLITLEDGER_CORS_ORIGINS`, default `http://localhost:8081`).
+It uses the live API by default. To use a backend on your computer instead, start it with `EXPO_PUBLIC_API_URL=http://<your computer's network address>:8080/api npx expo start`; on a phone, `localhost` means the phone itself. `npm run web` shows the app in a browser against the local API; start the API with `SPLITLEDGER_CORS_ORIGINS=http://localhost:8081,http://localhost:5173` so it accepts that origin (and keeps accepting the web app's). Cross-origin requests are off by default, because the web app's proxies forward the page's origin.
 
 ## Key engineering features
 
