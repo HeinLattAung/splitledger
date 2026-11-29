@@ -1,0 +1,66 @@
+import type { AuthResponse, GroupBalances, GroupDetail, GroupSummary, Problem } from '@web/api/types'
+
+/**
+ * The SplitLedger API. Defaults to the live API; set EXPO_PUBLIC_API_URL to use another one
+ * (for a backend on your computer, use its network address, e.g. http://192.168.1.20:8080/api,
+ * because "localhost" on a phone means the phone itself).
+ */
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://splitledger-kohl.vercel.app/api'
+
+/** An API error with the server's RFC 7807 problem details. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly problem: Problem,
+  ) {
+    super(problem.detail ?? problem.title ?? `Request failed (${status})`)
+  }
+
+  /** Field-level validation messages, e.g. { email: 'must be a well-formed email address' }. */
+  get fieldErrors(): Record<string, string> {
+    return this.problem.errors ?? {}
+  }
+}
+
+let getToken: () => string | null = () => null
+let onUnauthorized: () => void = () => {}
+
+/** Connects the client to the signed-in session (see auth.tsx). */
+export function connectSession(token: () => string | null, unauthorized: () => void) {
+  getToken = token
+  onUnauthorized = unauthorized
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const token = getToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+
+  let response: Response
+  try {
+    response = await fetch(API_URL + path, {
+      method,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, { title: 'Offline', detail: "Can't reach SplitLedger. Check your connection and try again." })
+  }
+
+  if (response.status === 401 && token) onUnauthorized()
+  if (!response.ok) {
+    const problem = (await response.json().catch(() => ({}))) as Problem
+    throw new ApiError(response.status, problem)
+  }
+  return response.status === 204 ? (undefined as T) : ((await response.json()) as T)
+}
+
+export const api = {
+  register: (body: { email: string; password: string; fullName: string; defaultCurrency: string }) =>
+    request<AuthResponse>('POST', '/auth/register', body),
+  login: (body: { email: string; password: string }) => request<AuthResponse>('POST', '/auth/login', body),
+  groups: () => request<GroupSummary[]>('GET', '/groups'),
+  group: (groupId: string) => request<GroupDetail>('GET', `/groups/${groupId}`),
+  balances: (groupId: string) => request<GroupBalances>('GET', `/groups/${groupId}/balances`),
+}

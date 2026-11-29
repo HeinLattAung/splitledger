@@ -39,6 +39,23 @@ On wide screens the tab bar becomes a sidebar and the group page uses two column
 
 Payments, Profile and the all-groups activity feed are assembled in the browser from the per-group endpoints, and the monthly budget is stored on the device; dedicated API endpoints for these are a natural next step.
 
+## The mobile app
+
+`mobile/` is a React Native app built with [Expo](https://expo.dev) and TypeScript, talking to the same API as the web app. Step 1 is in: sign in and sign up (the session is kept in the phone's secure storage), your groups with what you're owed and owe, and a group's balances, in the same Sunny design with light and dark themes. The rest of the web app's features are coming to it step by step.
+
+It imports the web app's framework-free helpers (money formatting, group status sentences, group icons) from `frontend/src` through an `@web/*` alias, so both apps share one tested copy of that logic.
+
+Try it on an Android phone:
+
+1. Install **Expo Go** from the Play Store.
+2. Start the app's development server:
+   ```bash
+   cd mobile && npm install && npx expo start
+   ```
+3. Scan the QR code it shows with Expo Go. Your phone and computer need to be on the same Wi-Fi (or add `--tunnel`).
+
+It uses the live API by default. To use a backend on your computer instead, start it with `EXPO_PUBLIC_API_URL=http://<your computer's network address>:8080/api npx expo start`; on a phone, `localhost` means the phone itself. `npm run web` shows the app in a browser, against the local API (which allows that origin through `SPLITLEDGER_CORS_ORIGINS`, default `http://localhost:8081`).
+
 ## Key engineering features
 
 ### JWT authentication
@@ -172,6 +189,10 @@ frontend/src
 ├── lib/                  Money and split maths (mirrors the backend), dates, activity sentences, spending totals,
 │                         payments, group icons, theme
 └── styles/               Design tokens (light and dark), base elements, shared components, layout
+
+mobile
+├── app/                  Screens, routed by file (Expo Router): sign-in, (tabs)/groups and profile, groups/[id]
+└── src/                  API client, secure session storage, theme tokens, shared components
 ```
 
 ## Running locally

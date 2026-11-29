@@ -8,3 +8,4 @@ scripts/
 .vscode/
 *.md
 docker-compose.yml
+mobile/
