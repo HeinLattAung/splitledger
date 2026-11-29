@@ -1,0 +1,364 @@
+@font-face { font-family: 'Rubik'; font-weight: 400; src: url('./fonts/rubik-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rubik'; font-weight: 500; src: url('./fonts/rubik-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rubik'; font-weight: 600; src: url('./fonts/rubik-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Rubik'; font-weight: 700; src: url('./fonts/rubik-latin-700-normal.woff2') format('woff2'); }
+
+/* SplitLedger's Periwinkle look, mapped from frontend/src/styles/tokens.css */
+.sl {
+  & .ss-stage {
+    --gutter: 40px;
+    --ss-font: 'Rubik', system-ui, sans-serif;
+    --ss-accent: #7067cf;
+    --ss-accent-soft: #eef0fb;
+    --ss-accent-text: #5a51b8;
+    --ss-text-strong: #330c2f;
+    --ss-text: #4a3d55;
+    --ss-text-faint: #8a82a0;
+    --ss-line: #efeaf5;
+    --ss-radius-md: 12px;
+    --ss-radius-lg: 20px;
+    --ss-control: 40px;
+    --hero: #b7c0ee;
+    --owed: #147a40;
+    --owe: #c2410c;
+    overflow: hidden;
+    background: #e4e0f2;
+    font-family: var(--ss-font);
+  }
+
+  /* Pinned top-left, runs off the bottom */
+  .sl-window {
+    position: absolute;
+    top: var(--gutter);
+    left: var(--gutter);
+    width: 660px;
+    height: 580px;
+    box-shadow: var(--ss-shadow-hero);
+  }
+
+  .sl-app {
+    display: flex;
+    height: 100%;
+    background: #fff;
+  }
+
+  .sl-sidebar {
+    display: flex;
+    flex-direction: column;
+    flex: none;
+    gap: 4px;
+    width: 150px;
+    padding: 18px 10px;
+    border-right: 1px solid var(--ss-line);
+  }
+
+  .sl-wordmark {
+    margin: 0 0 14px 8px;
+    color: #330c2f;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .sl-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 10px;
+    color: #b3abc4;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .sl-nav[data-active] {
+    background: #eef0fb;
+    color: #330c2f;
+  }
+
+  /* The content column stops short of the window's right edge: the phone
+     straddles that margin, never the amounts */
+  .sl-main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 20px 104px 0 22px;
+  }
+
+  .sl-hero {
+    padding: 22px 16px 16px;
+    border-radius: 20px;
+    background: var(--hero);
+  }
+
+  .sl-hero__top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .sl-hero__tile {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: #dce6ff;
+    color: #330c2f;
+  }
+
+  .sl-hero__title {
+    color: #330c2f;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  .sl-hero__sub {
+    margin-top: 8px;
+    background: rgba(51, 12, 47, 0.18);
+  }
+
+  .sl-balance {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .sl-balance__label {
+    color: #330c2f;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .sl-balance__amount {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .sl-owed { color: var(--owed); }
+  .sl-owe { color: var(--owe); }
+
+  .sl-heading {
+    margin: 20px 0 6px;
+    color: #330c2f;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .sl-row {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    height: 56px;
+    border-bottom: 1px solid var(--ss-line);
+  }
+
+  .sl-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 40px;
+    border-radius: 11px;
+    color: #330c2f;
+    line-height: 1;
+  }
+
+  .sl-date[data-tile='sun'] { background: #fff0bf; }
+  .sl-date[data-tile='pink'] { background: #ffe0e6; }
+  .sl-date[data-tile='violet'] { background: #e7def6; }
+  .sl-date[data-tile='blue'] { background: #dce6ff; }
+  .sl-date[data-tile='mint'] { background: #ddf3e4; }
+
+  .sl-date__day { font-size: 13px; font-weight: 700; }
+  .sl-date__month { margin-top: 6px; font-size: 9px; font-weight: 500; }
+
+  .sl-row__text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .sl-row__bar { margin-bottom: 6px; }
+
+  .sl-row__title {
+    color: #330c2f;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .sl-row__sub {
+    color: #6b6280;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .sl-row__amount {
+    color: #330c2f;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The button floats over the foot of the list, as it does in the app */
+  .sl-add-wrap {
+    position: absolute;
+    left: 22px;
+    right: 104px;
+    top: 392px;
+    padding-top: 18px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #fff 18px);
+  }
+
+  .sl-add {
+    width: 100%;
+    height: 44px;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    justify-content: center;
+  }
+
+  /* The sheet rises from the button it opened from */
+  .sl-sheet {
+    position: absolute;
+    left: 212px;
+    top: 136px;
+    width: 340px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    border-radius: 22px;
+    --ss-popover-bg: #fff;
+    --ss-popover-shadow: 0 24px 60px -12px rgba(51, 12, 47, 0.35), 0 0 0 1px rgba(51, 12, 47, 0.06);
+    z-index: 5;
+  }
+
+  .sl-sheet__title {
+    color: #330c2f;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .sl-split {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #330c2f;
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .sl-save {
+    width: 100%;
+    height: 44px;
+    border-radius: 14px;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  /* Mai's phone straddles the window's right edge, over its empty margin */
+  .sl-phone {
+    position: absolute;
+    top: 64px;
+    right: var(--gutter);
+    z-index: 4;
+    box-shadow: var(--ss-shadow-satellite), 0 30px 50px -20px rgba(51, 12, 47, 0.35);
+  }
+
+  /* The mobile app's group screen, in iOS points */
+  .sl-m {
+    min-height: 100%;
+    background: #fff;
+  }
+
+  .sl-m__hero {
+    padding: 26px 20px 20px;
+    border-radius: 0 0 32px 32px;
+    background: var(--hero);
+  }
+
+  /* The title, its line and the back button share the balance's text edge */
+  .sl-m__bar, .sl-m__title, .sl-m__sub { margin-left: 18px; }
+  .sl-m__bar { margin-bottom: 14px; }
+  .sl-list, .sl-m__list { will-change: transform; }
+
+  .sl-m__back {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    color: #330c2f;
+  }
+
+  .sl-m__title {
+    color: #330c2f;
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .sl-m__sub {
+    margin-top: 10px; margin-bottom: 18px;
+    background: rgba(51, 12, 47, 0.18);
+  }
+
+  .sl-m__balance {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-radius: 20px;
+    background: #fff;
+    color: #330c2f;
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .sl-m__amount {
+    font-size: 28px;
+    font-weight: 700;
+  }
+
+  .sl-m__heading {
+    margin: 24px 38px 6px;
+    color: #330c2f;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  .sl-m__list {
+    padding: 0 38px;
+  }
+
+  .sl-m__list .sl-row {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    gap: 14px;
+    height: 76px;
+  }
+
+  .sl-m__list .sl-date { width: 48px; height: 52px; border-radius: 14px; }
+  .sl-m__list .sl-date__day { font-size: 18px; }
+  .sl-m__list .sl-date__month { font-size: 12px; }
+  .sl-m__list .sl-row__title { font-size: 17px; }
+  .sl-m__list .sl-row__sub { font-size: 14px; }
+  .sl-m__list .sl-row__amount { font-size: 17px; }
+}
