@@ -28,6 +28,7 @@ function RootStack() {
         <Stack.Screen name="groups/[id]/expense" options={{ presentation: 'modal' }} />
         <Stack.Screen name="groups/[id]/add-person" options={{ presentation: 'modal' }} />
         <Stack.Screen name="new-group" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="edit-profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="join/index" options={{ presentation: 'modal' }} />
         <Stack.Screen name="join/[code]" options={{ presentation: 'modal' }} />
       </Stack.Protected>

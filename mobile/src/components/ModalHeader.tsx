@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@/theme'
 import { Icon, icons } from './Icon'
 import { Text } from './Text'
+import { closeScreen } from '@/navigation'
 
 /** Title and close button for screens that open over another one (add an expense, new group...). */
 export function ModalHeader({ title, subtitle }: { title: string; subtitle?: string }) {
@@ -29,7 +30,7 @@ export function ModalHeader({ title, subtitle }: { title: string; subtitle?: str
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Close"
-        onPress={() => router.back()}
+        onPress={() => closeScreen()}
         style={{
           width: 44,
           height: 44,

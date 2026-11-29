@@ -16,6 +16,7 @@ import { Text } from '@/components/Text'
 import { recordPayments } from '@/payments'
 import { tileColor, useTheme } from '@/theme'
 import { useToast } from '@/toast'
+import { closeScreen } from '@/navigation'
 
 /** A group: your balance, who owes what, and its expenses. */
 export default function GroupScreen() {
@@ -111,7 +112,7 @@ export default function GroupScreen() {
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Back to groups"
-              onPress={() => router.back()}
+              onPress={() => closeScreen()}
               style={{
                 width: 44,
                 height: 44,

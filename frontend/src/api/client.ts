@@ -93,6 +93,10 @@ export const api = {
   register: (body: { email: string; password: string; fullName: string; defaultCurrency: string }) =>
     request<AuthResponse>('POST', '/auth/register', { body }),
   login: (body: { email: string; password: string }) => request<AuthResponse>('POST', '/auth/login', { body }),
+  updateProfile: (body: { fullName: string; email: string; defaultCurrency: string; currentPassword?: string }) =>
+    request<AuthResponse>('PUT', '/me', { body }),
+  changePassword: (body: { currentPassword: string; newPassword: string }) =>
+    request<void>('PUT', '/me/password', { body }),
 
   groups: () => request<GroupSummary[]>('GET', '/groups'),
   group: (groupId: string) => request<GroupDetail>('GET', `/groups/${groupId}`),

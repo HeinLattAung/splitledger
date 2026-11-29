@@ -20,6 +20,7 @@ An app for splitting shared expenses within groups — who paid, who owes what, 
 - **Activity** — everything that happened, across groups or filtered to one, with paging.
 - **Payments** — one line per person, netted across every group, with each group's payment (or all of them at once) a tap away.
 - **Profile: My money** — a personal money manager, separate from the groups: record income and expenses with a category, a note and the date and time; see your total balance and the period's income and expenses (week, month, year or all time, stepping back through earlier periods); a summary by category; and the history grouped by day, filtered by type and category and searchable by note.
+- **Profile: Edit profile** — change your name, email and usual currency (a new email needs your current password, since it's how you sign in), or your password.
 - **Profile: Group spending** — your share of the groups' spending by day, week (bar chart) and month (calendar), a monthly budget, and where the money went. Profile also sets the colour theme (automatic, light or dark).
 - **Invites** — owners make a link to copy or share; opening it signed out leads through sign-up and straight into the group.
 
@@ -41,7 +42,7 @@ Payments, Profile and the all-groups activity feed are assembled in the browser 
 
 ## The mobile app
 
-`mobile/` is a React Native app built with [Expo](https://expo.dev) and TypeScript, talking to the same API as the web app. So far it has sign in and sign up (the session is kept in the phone's secure storage); your groups with what you're owed and owe; creating a group (with an icon that follows its name) and adding people by email; a group's balances and expenses, where you add, edit or delete an expense with an equal or exact split and a live preview of each share; settling up, with the fewest payments for each group and a Payments tab that shows each person once across groups, both with Undo; and My money in Profile, the personal money manager: total balance, income and expenses for a week, month, year or all time, adding and editing entries with a category, note, date and time, a summary by category, and the history with type, category and note filters; Group spending, with your share by day, week and month, a monthly budget and where the money went; an Activity tab for all groups or one; and invite links, which the owner makes, shares or copies and stops (they open the website, so they work for anyone), plus a Join screen for links you receive. It uses the same Sunny design, with light and dark themes.
+`mobile/` is a React Native app built with [Expo](https://expo.dev) and TypeScript, talking to the same API as the web app. So far it has sign in and sign up (the session is kept in the phone's secure storage); your groups with what you're owed and owe; creating a group (with an icon that follows its name) and adding people by email; a group's balances and expenses, where you add, edit or delete an expense with an equal or exact split and a live preview of each share; settling up, with the fewest payments for each group and a Payments tab that shows each person once across groups, both with Undo; and My money in Profile, the personal money manager: total balance, income and expenses for a week, month, year or all time, adding and editing entries with a category, note, date and time, a summary by category, and the history with type, category and note filters; Group spending, with your share by day, week and month, a monthly budget and where the money went; editing your profile and password; an Activity tab for all groups or one; and invite links, which the owner makes, shares or copies and stops (they open the website, so they work for anyone), plus a Join screen for links you receive. It uses the same Sunny design, with light and dark themes.
 
 It imports the web app's framework-free helpers (money formatting, group status sentences, group icons) from `frontend/src` through an `@web/*` alias, so both apps share one tested copy of that logic.
 
@@ -321,6 +322,9 @@ Every endpoint except health, register, login and the API docs requires `Authori
 | `DELETE` | `/api/groups/{groupId}/invites/{inviteId}` | Revoke an invite link (owners only) | `204` |
 | `GET` | `/api/invites/{code}` | Preview the group an invite link is for | `200` |
 | `POST` | `/api/invites/{code}/accept` | Join the group through an invite link | `200` |
+| `GET` | `/api/me` | Your profile | `200` |
+| `PUT` | `/api/me` | Change your name, email (with `currentPassword`) and usual currency; returns a fresh session | `200` |
+| `PUT` | `/api/me/password` | Change your password (`currentPassword`, `newPassword`) | `204` |
 | `GET` | `/api/me/transactions` | Your income and expenses, newest first (`type`, `category`, `from`, `to`, `q`, `limit`, `before`) | `200` |
 | `GET` | `/api/me/transactions/summary` | Income, expenses, net and totals per category for `from`–`to`, plus the all-time balance | `200` |
 | `POST` | `/api/me/transactions` | Record income or an expense (`Idempotency-Key` supported) | `201` |

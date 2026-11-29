@@ -1,4 +1,5 @@
 import { initial } from '@web/lib/overview'
+import { router } from 'expo-router'
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useAuth } from '@/auth'
@@ -51,6 +52,21 @@ export default function ProfileScreen() {
         </View>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel="Edit profile"
+          onPress={() => router.push('/edit-profile')}
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: theme.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon path={icons.edit} size={20} strokeWidth={2.2} color={theme.text} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
           accessibilityLabel="Log out"
           onPress={signOut}
           style={{
@@ -68,5 +84,10 @@ export default function ProfileScreen() {
       <Segmented options={VIEWS} value={view} onChange={setView} label="Show" onHero />
     </Hero>
   )
-  return view === 'money' ? <MyMoney header={header} /> : <GroupSpending header={header} />
+  // Keyed by currency, so changing it in Edit profile reloads the totals in the new currency.
+  return view === 'money' ? (
+    <MyMoney key={me.defaultCurrency} header={header} />
+  ) : (
+    <GroupSpending key={me.defaultCurrency} header={header} />
+  )
 }

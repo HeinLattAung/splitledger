@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { auth } from '../auth'
 import AppIcon from '../components/AppIcon.vue'
+import EditProfileSheet from '../components/EditProfileSheet.vue'
 import SegmentedControl from '../components/SegmentedControl.vue'
 import { icons } from '../components/icons'
 import GroupSpending from '../components/profile/GroupSpending.vue'
@@ -11,7 +12,9 @@ import { initial } from '../lib/overview'
 import { setTheme, themeChoice, type ThemeChoice } from '../lib/theme'
 
 const router = useRouter()
-const me = auth.user!
+// Computed, so a saved profile edit shows here straight away.
+const me = computed(() => auth.user!)
+const editing = ref(false)
 
 const VIEWS = [
   { value: 'money', label: 'My money' },
@@ -40,6 +43,9 @@ function signOut() {
           <h1>{{ me.fullName }}</h1>
           <p>{{ me.email }}</p>
         </div>
+        <button type="button" class="icon-btn" aria-label="Edit profile" @click="editing = true">
+          <AppIcon :path="icons.edit" :size="20" :stroke-width="2.2" />
+        </button>
         <button type="button" class="icon-btn" aria-label="Log out" @click="signOut">
           <AppIcon :path="icons.logout" :size="22" />
         </button>
@@ -47,8 +53,10 @@ function signOut() {
       <SegmentedControl v-model="view" :options="VIEWS" label="Show" />
     </header>
 
-    <MyMoney v-if="view === 'money'" />
-    <GroupSpending v-else />
+    <MyMoney v-if="view === 'money'" :key="me.defaultCurrency" />
+    <GroupSpending v-else :key="me.defaultCurrency" />
+
+    <EditProfileSheet v-if="editing" @close="editing = false" />
 
     <section class="section appearance" aria-labelledby="appearance">
       <h2 id="appearance" class="appearance__title">Appearance</h2>

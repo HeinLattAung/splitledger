@@ -20,6 +20,7 @@ import { Segmented } from '@/components/Segmented'
 import { Text } from '@/components/Text'
 import { fonts, radius, tileColor, useTheme } from '@/theme'
 import { useToast } from '@/toast'
+import { closeScreen } from '@/navigation'
 
 const MODES = [
   { value: 'EQUAL', label: 'Equally' },
@@ -167,7 +168,7 @@ export default function ExpenseScreen() {
         const created = await api.createExpense(group.id, buildInput(form), idempotencyKey)
         showToast({ message: `Added ${created.description}.` })
       }
-      router.back()
+      closeScreen()
     } catch (e) {
       if (e instanceof ApiError && e.status === 409 && expense) {
         // Someone else saved first: show their version instead of overwriting it.
@@ -202,7 +203,7 @@ export default function ExpenseScreen() {
     try {
       await api.deleteExpense(group.id, expense.id)
       showToast({ message: `Deleted ${expense.description}.` })
-      router.back()
+      closeScreen()
     } catch (e) {
       setFormError(e instanceof ApiError ? e.message : 'Could not delete it. Try again.')
       setSaving(false)

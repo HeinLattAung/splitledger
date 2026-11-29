@@ -29,6 +29,7 @@ export const icons = {
   profile: 'M20 21v-1a5 5 0 00-5-5H9a5 5 0 00-5 5v1M12 11a4 4 0 100-8 4 4 0 000 8z',
   back: 'M15 18l-6-6 6-6',
   chevron: 'M9 6l6 6-6 6',
+  edit: 'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',
   logout: 'M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l-5-5 5-5M5 12h11',
   close: 'M6 6l12 12M18 6L6 18',
   check: 'M5 12l5 5 9-10',
