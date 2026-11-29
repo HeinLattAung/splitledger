@@ -8,6 +8,7 @@ import type {
   GroupSummary,
   Member,
   Problem,
+  Settlement,
 } from '@web/api/types'
 import { randomUUID } from 'expo-crypto'
 
@@ -91,4 +92,13 @@ export const api = {
     request<Expense>('PUT', `/groups/${groupId}/expenses/${expenseId}`, body),
   deleteExpense: (groupId: string, expenseId: string) =>
     request<void>('DELETE', `/groups/${groupId}/expenses/${expenseId}`),
+
+  settlements: (groupId: string) => request<Settlement[]>('GET', `/groups/${groupId}/settlements`),
+  recordSettlement: (
+    groupId: string,
+    body: { payerId: string; payeeId: string; amount: number; settlementDate: string },
+    idempotencyKey: string,
+  ) => request<Settlement>('POST', `/groups/${groupId}/settlements`, body, idempotencyKey),
+  deleteSettlement: (groupId: string, settlementId: string) =>
+    request<void>('DELETE', `/groups/${groupId}/settlements/${settlementId}`),
 }

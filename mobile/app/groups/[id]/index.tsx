@@ -1,4 +1,4 @@
-import type { Expense, GroupBalances, GroupDetail } from '@web/api/types'
+import type { Expense, GroupBalances, GroupDetail, SuggestedTransfer } from '@web/api/types'
 import { dayNumber, monthShort } from '@web/lib/dates'
 import { formatMoney, toCents } from '@web/lib/money'
 import { avatarColor, groupLook, groupStatus, initial, tileColor as tileForId } from '@web/lib/overview'
@@ -13,7 +13,9 @@ import { Hero } from '@/components/Hero'
 import { Icon, icons } from '@/components/Icon'
 import { Notice } from '@/components/Notice'
 import { Text } from '@/components/Text'
+import { recordPayments } from '@/payments'
 import { tileColor, useTheme } from '@/theme'
+import { useToast } from '@/toast'
 
 /** A group: your balance, who owes what, and its expenses. */
 export default function GroupScreen() {
@@ -26,6 +28,8 @@ export default function GroupScreen() {
   const [expenses, setExpenses] = useState<Expense[]>([])
   const [error, setError] = useState('')
   const [refreshing, setRefreshing] = useState(false)
+  const [recording, setRecording] = useState<string | null>(null)
+  const showToast = useToast()
 
   const load = useCallback(async () => {
     setError('')
@@ -58,6 +62,24 @@ export default function GroupScreen() {
     setRefreshing(true)
     await load()
     setRefreshing(false)
+  }
+
+  const transferKey = (t: SuggestedTransfer) => `${t.fromUserId}-${t.toUserId}`
+  const paymentText = (t: SuggestedTransfer) =>
+    `${t.fromUserId === me.id ? 'You pay' : `${t.fromName} pays`} ${t.toUserId === me.id ? 'you' : t.toName}`
+
+  async function record(t: SuggestedTransfer) {
+    if (!group) return
+    setRecording(transferKey(t))
+    try {
+      await recordPayments(
+        [{ groupId: group.id, currency: group.currency, payerId: t.fromUserId, payeeId: t.toUserId, amount: t.amount }],
+        load,
+        showToast,
+      )
+    } finally {
+      setRecording(null)
+    }
   }
 
   const status = balances ? groupStatus(balances, me.id) : null
@@ -228,14 +250,52 @@ export default function GroupScreen() {
                     </View>
                   )
                 })}
-                {balances.suggestedTransfers.length > 0 && (
-                  <Text style={{ color: theme.textMuted, fontSize: 14, marginTop: 10 }}>
-                    Settles up in {balances.suggestedTransfers.length}{' '}
-                    {balances.suggestedTransfers.length === 1 ? 'payment' : 'payments'}. Recording payments comes in the
-                    next step.
-                  </Text>
-                )}
               </View>
+
+              {balances.suggestedTransfers.length > 0 ? (
+                <View style={{ backgroundColor: theme.sunSoft, borderRadius: 22, padding: 16, gap: 10 }}>
+                  <View>
+                    <Text weight="bold" style={{ fontSize: 20 }} accessibilityRole="header">
+                      Settle up in {balances.suggestedTransfers.length}{' '}
+                      {balances.suggestedTransfers.length === 1 ? 'payment' : 'payments'}
+                    </Text>
+                    <Text style={{ fontSize: 14, color: theme.textMuted }}>
+                      The fewest payments that make everyone even.
+                    </Text>
+                  </View>
+                  {balances.suggestedTransfers.map((t) => (
+                    <View
+                      key={transferKey(t)}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 10,
+                        backgroundColor: theme.surface,
+                        borderRadius: 16,
+                        paddingVertical: 10,
+                        paddingLeft: 14,
+                        paddingRight: 10,
+                      }}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text weight="semibold">{paymentText(t)}</Text>
+                        <Text weight="bold" style={{ fontSize: 18 }}>
+                          {formatMoney(t.amount, balances.currency)}
+                        </Text>
+                      </View>
+                      <Button
+                        title="Record payment"
+                        accessibilityLabel={`Record payment: ${paymentText(t)} ${formatMoney(t.amount, balances.currency)}`}
+                        busy={recording === transferKey(t)}
+                        disabled={recording !== null}
+                        onPress={() => record(t)}
+                      />
+                    </View>
+                  ))}
+                </View>
+              ) : (
+                <Notice>Everyone is even. Nothing to settle.</Notice>
+              )}
 
               <View>
                 <Text weight="bold" style={{ fontSize: 20, marginBottom: 4 }} accessibilityRole="header">
