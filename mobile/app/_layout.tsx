@@ -2,23 +2,25 @@ import { Rubik_400Regular, Rubik_500Medium, Rubik_600SemiBold, Rubik_700Bold, us
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider, useAuth } from '@/auth'
+import { AppIntro } from '@/components/AppIntro'
 import { ContentColumn } from '@/components/ContentColumn'
 import { ToastProvider } from '@/toast'
 import { useTheme } from '@/theme'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
 
+/** The opening animation; it hides the native splash and waits for the saved session to load. */
+function Intro() {
+  const { ready } = useAuth()
+  return <AppIntro ready={ready} />
+}
+
 /** Signed-in people see the tabs; everyone else only the sign-in screen. */
 function RootStack() {
   const { ready, user } = useAuth()
   const theme = useTheme()
-
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {})
-  }, [ready])
 
   if (!ready) return null
   return (
@@ -53,6 +55,7 @@ export default function RootLayout() {
             <RootStack />
           </ToastProvider>
         </ContentColumn>
+        <Intro />
       </AuthProvider>
     </SafeAreaProvider>
   )

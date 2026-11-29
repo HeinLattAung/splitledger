@@ -33,7 +33,7 @@ async function signIn() {
 
 /** A browser context that is already signed in (or signed out) and using the given theme. */
 async function context(browser, device, { session, theme }) {
-  const ctx = await browser.newContext({ ...device, colorScheme: theme })
+  const ctx = await browser.newContext({ reducedMotion: 'reduce', ...device, colorScheme: theme })
   await ctx.addInitScript(
     ([s, t]) => {
       if (s) localStorage.setItem('splitledger.session', s)
