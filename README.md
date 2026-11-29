@@ -41,7 +41,7 @@ Payments, Profile and the all-groups activity feed are assembled in the browser 
 
 ## The mobile app
 
-`mobile/` is a React Native app built with [Expo](https://expo.dev) and TypeScript, talking to the same API as the web app. So far it has sign in and sign up (the session is kept in the phone's secure storage); your groups with what you're owed and owe; creating a group (with an icon that follows its name) and adding people by email; a group's balances and expenses, where you add, edit or delete an expense with an equal or exact split and a live preview of each share; settling up, with the fewest payments for each group and a Payments tab that shows each person once across groups, both with Undo. It uses the same Sunny design, with light and dark themes. The personal money manager, activity and invite links are coming to it next.
+`mobile/` is a React Native app built with [Expo](https://expo.dev) and TypeScript, talking to the same API as the web app. So far it has sign in and sign up (the session is kept in the phone's secure storage); your groups with what you're owed and owe; creating a group (with an icon that follows its name) and adding people by email; a group's balances and expenses, where you add, edit or delete an expense with an equal or exact split and a live preview of each share; settling up, with the fewest payments for each group and a Payments tab that shows each person once across groups, both with Undo; and My money in Profile, the personal money manager: total balance, income and expenses for a week, month, year or all time, adding and editing entries with a category, note, date and time, a summary by category, and the history with type, category and note filters. It uses the same Sunny design, with light and dark themes. Activity, invite links and group spending are coming to it next.
 
 It imports the web app's framework-free helpers (money formatting, group status sentences, group icons) from `frontend/src` through an `@web/*` alias, so both apps share one tested copy of that logic.
 
@@ -193,7 +193,7 @@ frontend/src
 mobile
 ├── app/                  Screens, routed by file (Expo Router): sign-in, (tabs)/groups, payments and profile, new-group,
 │                         groups/[id] with expense and add-person
-└── src/                  API client, secure session storage, theme tokens, shared components
+└── src/                  API client, secure session storage, theme tokens, shared components, My money
 ```
 
 ## Running locally

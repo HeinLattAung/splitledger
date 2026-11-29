@@ -7,8 +7,13 @@ import type {
   GroupIcon,
   GroupSummary,
   Member,
+  MoneySummary,
   Problem,
   Settlement,
+  Transaction,
+  TransactionInput,
+  TransactionPage,
+  TransactionQuery,
 } from '@web/api/types'
 import { randomUUID } from 'expo-crypto'
 
@@ -101,4 +106,22 @@ export const api = {
   ) => request<Settlement>('POST', `/groups/${groupId}/settlements`, body, idempotencyKey),
   deleteSettlement: (groupId: string, settlementId: string) =>
     request<void>('DELETE', `/groups/${groupId}/settlements/${settlementId}`),
+
+  transactions: (query: TransactionQuery = {}) =>
+    request<TransactionPage>('GET', `/me/transactions${queryString(query)}`),
+  moneySummary: (range: { from?: string; to?: string } = {}) =>
+    request<MoneySummary>('GET', `/me/transactions/summary${queryString(range)}`),
+  createTransaction: (body: TransactionInput, idempotencyKey: string) =>
+    request<Transaction>('POST', '/me/transactions', body, idempotencyKey),
+  updateTransaction: (id: string, body: TransactionInput) =>
+    request<Transaction>('PUT', `/me/transactions/${id}`, body),
+  deleteTransaction: (id: string) => request<void>('DELETE', `/me/transactions/${id}`),
+}
+
+/** "?a=1&b=2" from the set (non-empty) values, or "" when there are none. */
+function queryString(params: object): string {
+  const parts = Object.entries(params)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+  return parts.length ? `?${parts.join('&')}` : ''
 }
