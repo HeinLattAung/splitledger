@@ -40,7 +40,7 @@ export class ApiError extends Error {
     super(problem.detail ?? problem.title ?? `Request failed (${status})`)
   }
 
-  /** Field-level validation messages, e.g. { email: 'must be a well-formed email address' }. */
+  /** Field-level validation messages, e.g. { email: "isn't a valid email address" }. */
   get fieldErrors(): Record<string, string> {
     return this.problem.errors ?? {}
   }

@@ -43,7 +43,14 @@ export default function ProfileScreen() {
           </Text>
         </View>
         <View style={{ flex: 1 }}>
-          <Text weight="bold" style={{ fontSize: 24, color: theme.onHero }} accessibilityRole="header">
+          <Text
+            weight="bold"
+            style={{ fontSize: 24, color: theme.onHero }}
+            accessibilityRole="header"
+            numberOfLines={2}
+            adjustsFontSizeToFit
+            minimumFontScale={0.7}
+          >
             {me.fullName}
           </Text>
           <Text style={{ fontSize: 15, color: theme.onHero }} numberOfLines={1}>

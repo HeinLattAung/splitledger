@@ -31,7 +31,9 @@ export function TotalBox({ label, value, tone }: { label: string; value: string;
   return (
     <View
       style={{
-        flex: 1,
+        // Two side by side; on very narrow phones they wrap onto two rows so large amounts fit.
+        flexGrow: 1,
+        flexBasis: 140,
         backgroundColor: theme.surface,
         borderRadius: 18,
         paddingVertical: 12,

@@ -89,7 +89,8 @@
 
 .totals {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* Side by side, or stacked on very narrow phones so large amounts still fit. */
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 10px;
 }
 .total-box {
@@ -109,6 +110,8 @@
 .total-box__value {
   font-size: 24px;
   font-weight: 700;
+  /* Amounts never break in the middle; the box stacks or wraps instead. */
+  white-space: nowrap;
 }
 
 /* ---------- Lists ---------- */
@@ -392,4 +395,27 @@
 }
 .error-banner {
   margin: 14px 20px 0;
+}
+
+/* One line, ending in "…" when it doesn't fit (long group names in lists). */
+.one-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* At most a few lines, ending in "…"; long words break instead of overflowing. */
+.clamp-2,
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.clamp-2 {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.clamp-3 {
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
 }

@@ -19,7 +19,7 @@ public record TransactionRequest(
         @NotNull TransactionType type,
         @NotNull
         @DecimalMin(value = "0.01", message = "must be at least 0.01")
-        @Digits(integer = 15, fraction = 2, message = "must have at most 2 decimal places")
+        @Digits(integer = 15, fraction = 2, message = "must have at most 15 digits before the point and 2 after")
         BigDecimal amount,
         @NotNull TransactionCategory category,
         @Size(max = 255) String note,

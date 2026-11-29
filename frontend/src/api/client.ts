@@ -34,7 +34,7 @@ export class ApiError extends Error {
     this.problem = problem
   }
 
-  /** Field-level validation messages, e.g. { email: 'must be a well-formed email address' }. */
+  /** Field-level validation messages, e.g. { email: "isn't a valid email address" }. */
   get fieldErrors(): Record<string, string> {
     return this.problem.errors ?? {}
   }

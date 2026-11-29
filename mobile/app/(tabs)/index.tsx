@@ -60,7 +60,7 @@ export default function GroupsScreen() {
           </Text>
           <Button variant="light" title="New group" onPress={() => router.push('/new-group')} />
         </View>
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           <TotalBox label="You're owed" value={formatTotals(sums.owed, me.defaultCurrency)} tone="owed" />
           <TotalBox label="You owe" value={formatTotals(sums.owe, me.defaultCurrency)} tone="owe" />
         </View>

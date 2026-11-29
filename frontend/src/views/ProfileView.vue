@@ -40,7 +40,7 @@ function signOut() {
       <div class="profile-head">
         <span class="profile-avatar" aria-hidden="true">{{ initial(me.fullName) }}</span>
         <div class="profile-head__text">
-          <h1>{{ me.fullName }}</h1>
+          <h1 class="clamp-2">{{ me.fullName }}</h1>
           <p>{{ me.email }}</p>
         </div>
         <button type="button" class="icon-btn" aria-label="Edit profile" @click="editing = true">

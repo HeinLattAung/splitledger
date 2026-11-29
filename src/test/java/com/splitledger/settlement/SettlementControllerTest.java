@@ -92,7 +92,7 @@ class SettlementControllerTest {
         mockMvc.perform(post("/api/groups/{g}/settlements", groupId).header(HttpHeaders.AUTHORIZATION, bearer())
                         .contentType(MediaType.APPLICATION_JSON).content(body("10.001")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.amount").value("must have at most 2 decimal places"));
+                .andExpect(jsonPath("$.errors.amount").value("must have at most 15 digits before the point and 2 after"));
         verifyNoInteractions(settlementService);
     }
 

@@ -116,7 +116,7 @@ export default function PaymentsScreen() {
               : "You're square with everyone. Nothing to pay or collect."}
           </Text>
         )}
-        <View style={{ flexDirection: 'row', gap: 10 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           <TotalBox label="You're owed" value={formatTotals(sums.owed, me.defaultCurrency)} tone="owed" />
           <TotalBox label="You owe" value={formatTotals(sums.owe, me.defaultCurrency)} tone="owe" />
         </View>
@@ -170,7 +170,7 @@ export default function PaymentsScreen() {
                       <Text style={{ fontSize: 15 }}>
                         {who(s.payer.userId, s.payer.fullName, true)} paid {who(s.payee.userId, s.payee.fullName)}
                       </Text>
-                      <Text style={{ fontSize: 14, color: theme.textMuted }}>
+                      <Text style={{ fontSize: 14, color: theme.textMuted }} numberOfLines={1}>
                         {groupName(s.groupId)}, {formatDayMonth(s.settlementDate)}
                       </Text>
                     </View>
@@ -235,8 +235,12 @@ function PersonRow({
           <Text weight="bold">{initial(p.name)}</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text weight="medium">{sentence}</Text>
-          <Text style={{ fontSize: 14, color: theme.textMuted }}>{groupsLine}</Text>
+          <Text weight="medium" numberOfLines={2}>
+            {sentence}
+          </Text>
+          <Text style={{ fontSize: 14, color: theme.textMuted }} numberOfLines={1}>
+            {groupsLine}
+          </Text>
         </View>
         <Text weight="bold" style={{ fontSize: 17, color: tone }}>
           {amount}

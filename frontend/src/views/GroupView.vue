@@ -144,7 +144,7 @@ function paidLine(e: Expense) {
             <AppIcon v-if="look" :path="look.icon" :size="32" :stroke-width="1.8" />
           </span>
           <div>
-            <h1>{{ group.name }}</h1>
+            <h1 class="clamp-3" :title="group.name">{{ group.name }}</h1>
             <p class="group-title__members">{{ membersLine }}</p>
           </div>
         </div>
@@ -276,14 +276,19 @@ function paidLine(e: Expense) {
 .group-title h1 {
   font-size: 28px;
 }
+.group-title > div {
+  min-width: 0;
+}
 .group-title__members {
   font-size: 15px;
   margin-top: 3px;
 }
 .total-box--row {
   flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  column-gap: 12px;
 }
 .total-box--row .total-box__label {
   font-size: 17px;

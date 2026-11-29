@@ -267,7 +267,7 @@ const subtitle = computed(() => {
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-2 expense-form__meta">
           <div class="field">
             <label for="exp-payer">Who paid? <span v-if="isChanged('payer')" class="tag">Changed</span></label>
             <select
@@ -384,6 +384,12 @@ const subtitle = computed(() => {
 </template>
 
 <style scoped>
+/* Very narrow phones: the payer and date fields get the full width each, so the date isn't cut off. */
+@media (max-width: 360px) {
+  .expense-form__meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .expense-form {
   display: flex;
   flex-direction: column;

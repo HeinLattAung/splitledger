@@ -24,7 +24,7 @@ public record CreateExpenseRequest(
         @NotBlank @Size(max = 255) String description,
         @NotNull
         @DecimalMin(value = "0.01", message = "must be at least 0.01")
-        @Digits(integer = 15, fraction = 2, message = "must have at most 2 decimal places")
+        @Digits(integer = 15, fraction = 2, message = "must have at most 15 digits before the point and 2 after")
         BigDecimal totalAmount,
         @NotNull LocalDate expenseDate,
         @NotNull UUID paidByUserId,

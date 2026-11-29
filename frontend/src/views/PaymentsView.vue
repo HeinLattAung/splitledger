@@ -125,7 +125,7 @@ async function record(list: MyTransfer[], key: string) {
               <span class="recent__text">
                 {{ who(s.payer.userId, s.payer.fullName, true) }} paid {{ who(s.payee.userId, s.payee.fullName) }}
               </span>
-              <span class="row__sub">{{ groupName(s.groupId) }}, {{ formatDayMonth(s.settlementDate) }}</span>
+              <span class="row__sub one-line">{{ groupName(s.groupId) }}, {{ formatDayMonth(s.settlementDate) }}</span>
             </span>
             <span class="amount">{{ formatMoney(s.amount, s.currency) }}</span>
           </li>

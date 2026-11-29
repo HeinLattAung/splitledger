@@ -355,7 +355,7 @@ export function GroupSpending({ header }: { header: ReactNode }) {
               )}
             </View>
 
-            <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               <TotalBox label="You're owed" value={formatTotals(sums.owed, currency)} tone="owed" />
               <TotalBox label="You owe" value={formatTotals(sums.owe, currency)} tone="owe" />
             </View>

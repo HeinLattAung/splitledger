@@ -147,10 +147,15 @@ export default function GroupScreen() {
                 <Icon path={look.icon} size={32} strokeWidth={1.8} color={theme.text} />
               </View>
               <View style={{ flex: 1 }}>
-                <Text weight="bold" style={{ fontSize: 26, color: theme.onHero }} accessibilityRole="header">
+                <Text
+                  weight="bold"
+                  style={{ fontSize: 26, color: theme.onHero }}
+                  accessibilityRole="header"
+                  numberOfLines={3}
+                >
                   {group.name}
                 </Text>
-                <Text style={{ fontSize: 15, color: theme.onHero }}>
+                <Text style={{ fontSize: 15, color: theme.onHero }} numberOfLines={2}>
                   {membersLine}, paying in {group.currency}
                 </Text>
               </View>
@@ -160,6 +165,8 @@ export default function GroupScreen() {
             <View
               style={{
                 flexDirection: 'row',
+                flexWrap: 'wrap',
+                columnGap: 12,
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 backgroundColor: theme.surface,

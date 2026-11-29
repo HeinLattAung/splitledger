@@ -34,7 +34,7 @@ const transferLine = (t: MyTransfer) =>
       }}</span>
       <span class="row__main">
         <span class="head__text">{{ sentence }}</span>
-        <span class="row__sub">{{ groupsLine }}</span>
+        <span class="row__sub one-line">{{ groupsLine }}</span>
       </span>
       <span class="head__end">
         <span class="amount head__amount" :class="tone">{{ formatMoney(Math.abs(p.netCents) / 100, p.currency) }}</span>

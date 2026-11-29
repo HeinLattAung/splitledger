@@ -120,7 +120,7 @@ class ExpenseControllerTest {
         mockMvc.perform(post("/api/groups/{g}/expenses", groupId).header(HttpHeaders.AUTHORIZATION, bearer())
                         .contentType(MediaType.APPLICATION_JSON).content(equalBody("10.005")))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.totalAmount").value("must have at most 2 decimal places"));
+                .andExpect(jsonPath("$.errors.totalAmount").value("must have at most 15 digits before the point and 2 after"));
         verifyNoInteractions(expenseService);
     }
 
