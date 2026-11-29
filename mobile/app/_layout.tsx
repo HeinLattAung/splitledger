@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider, useAuth } from '@/auth'
+import { ToastProvider } from '@/toast'
 import { useTheme } from '@/theme'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
@@ -23,7 +24,10 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: theme.surface } }}>
       <Stack.Protected guard={!!user}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="groups/[id]" />
+        <Stack.Screen name="groups/[id]/index" />
+        <Stack.Screen name="groups/[id]/expense" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="groups/[id]/add-person" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="new-group" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={!user}>
         <Stack.Screen name="sign-in" />
@@ -40,7 +44,9 @@ export default function RootLayout() {
       <AuthProvider>
         {/* Every screen starts with the marigold header, which keeps dark text in both themes. */}
         <StatusBar style="dark" />
-        <RootStack />
+        <ToastProvider>
+          <RootStack />
+        </ToastProvider>
       </AuthProvider>
     </SafeAreaProvider>
   )

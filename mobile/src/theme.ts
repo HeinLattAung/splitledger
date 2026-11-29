@@ -28,6 +28,8 @@ const light = {
   owed: '#147a40',
   owe: '#c2410c',
   oweSoft: '#ffe4d2',
+  barOwe: '#f08a4b',
+  barOwed: '#3cb371',
   tiles: { pink: '#ffe0e6', mint: '#ddf3e4', blue: '#dce6ff', violet: '#e7def6', sun: '#fff0bf' },
 }
 
@@ -58,6 +60,8 @@ const dark: Theme = {
   owed: '#5ed394',
   owe: '#ff9466',
   oweSoft: '#3d2116',
+  barOwe: '#f08a4b',
+  barOwed: '#3cb371',
   tiles: { pink: '#4a2433', mint: '#1d3a2a', blue: '#1f2b4d', violet: '#2e2550', sun: '#3d3215' },
 }
 

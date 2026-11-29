@@ -54,9 +54,12 @@ export default function GroupsScreen() {
         <Text weight="bold" style={{ fontSize: 19, color: theme.onHero }}>
           SplitLedger
         </Text>
-        <Text weight="bold" style={{ fontSize: 30, color: theme.onHero }} accessibilityRole="header">
-          Your groups
-        </Text>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text weight="bold" style={{ fontSize: 30, color: theme.onHero }} accessibilityRole="header">
+            Your groups
+          </Text>
+          <Button variant="light" title="New group" onPress={() => router.push('/new-group')} />
+        </View>
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <TotalBox label="You're owed" value={formatTotals(sums.owed, me.defaultCurrency)} tone="owed" />
           <TotalBox label="You owe" value={formatTotals(sums.owe, me.defaultCurrency)} tone="owe" />

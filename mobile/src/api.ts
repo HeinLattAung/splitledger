@@ -1,4 +1,15 @@
-import type { AuthResponse, GroupBalances, GroupDetail, GroupSummary, Problem } from '@web/api/types'
+import type {
+  AuthResponse,
+  Expense,
+  ExpenseInput,
+  GroupBalances,
+  GroupDetail,
+  GroupIcon,
+  GroupSummary,
+  Member,
+  Problem,
+} from '@web/api/types'
+import { randomUUID } from 'expo-crypto'
 
 /**
  * The SplitLedger API. Defaults to the live API; set EXPO_PUBLIC_API_URL to use another one
@@ -31,8 +42,14 @@ export function connectSession(token: () => string | null, unauthorized: () => v
   onUnauthorized = unauthorized
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** A fresh key per user action, so a retried save can't create a duplicate. */
+export function newIdempotencyKey(): string {
+  return randomUUID()
+}
+
+async function request<T>(method: string, path: string, body?: unknown, idempotencyKey?: string): Promise<T> {
   const headers: Record<string, string> = { Accept: 'application/json' }
+  if (idempotencyKey) headers['Idempotency-Key'] = idempotencyKey
   if (body !== undefined) headers['Content-Type'] = 'application/json'
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
@@ -63,4 +80,15 @@ export const api = {
   groups: () => request<GroupSummary[]>('GET', '/groups'),
   group: (groupId: string) => request<GroupDetail>('GET', `/groups/${groupId}`),
   balances: (groupId: string) => request<GroupBalances>('GET', `/groups/${groupId}/balances`),
+  createGroup: (body: { name: string; currency: string; icon: GroupIcon }) =>
+    request<GroupDetail>('POST', '/groups', body),
+  addMember: (groupId: string, email: string) => request<Member>('POST', `/groups/${groupId}/members`, { email }),
+
+  expenses: (groupId: string) => request<Expense[]>('GET', `/groups/${groupId}/expenses`),
+  createExpense: (groupId: string, body: ExpenseInput, idempotencyKey: string) =>
+    request<Expense>('POST', `/groups/${groupId}/expenses`, body, idempotencyKey),
+  updateExpense: (groupId: string, expenseId: string, body: ExpenseInput & { version: number }) =>
+    request<Expense>('PUT', `/groups/${groupId}/expenses/${expenseId}`, body),
+  deleteExpense: (groupId: string, expenseId: string) =>
+    request<void>('DELETE', `/groups/${groupId}/expenses/${expenseId}`),
 }

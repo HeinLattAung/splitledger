@@ -41,7 +41,7 @@ Payments, Profile and the all-groups activity feed are assembled in the browser 
 
 ## The mobile app
 
-`mobile/` is a React Native app built with [Expo](https://expo.dev) and TypeScript, talking to the same API as the web app. Step 1 is in: sign in and sign up (the session is kept in the phone's secure storage), your groups with what you're owed and owe, and a group's balances, in the same Sunny design with light and dark themes. The rest of the web app's features are coming to it step by step.
+`mobile/` is a React Native app built with [Expo](https://expo.dev) and TypeScript, talking to the same API as the web app. So far it has sign in and sign up (the session is kept in the phone's secure storage); your groups with what you're owed and owe; creating a group (with an icon that follows its name) and adding people by email; and a group's balances and expenses, where you add, edit or delete an expense with an equal or exact split and a live preview of each share. It uses the same Sunny design, with light and dark themes. Settling up, the personal money manager, activity and invite links are coming to it next.
 
 It imports the web app's framework-free helpers (money formatting, group status sentences, group icons) from `frontend/src` through an `@web/*` alias, so both apps share one tested copy of that logic.
 
@@ -191,7 +191,8 @@ frontend/src
 └── styles/               Design tokens (light and dark), base elements, shared components, layout
 
 mobile
-├── app/                  Screens, routed by file (Expo Router): sign-in, (tabs)/groups and profile, groups/[id]
+├── app/                  Screens, routed by file (Expo Router): sign-in, (tabs)/groups and profile, new-group,
+│                         groups/[id] with expense and add-person
 └── src/                  API client, secure session storage, theme tokens, shared components
 ```
 
