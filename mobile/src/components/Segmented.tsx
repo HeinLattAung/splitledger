@@ -14,7 +14,7 @@ export function Segmented<T extends string>({
   value: T
   onChange: (value: T) => void
   label: string
-  /** On the marigold header: a light track and a dark plum selection in both themes. */
+  /** On the periwinkle header: a light track and a dark plum selection in both themes. */
   onHero?: boolean
 }) {
   const theme = useTheme()

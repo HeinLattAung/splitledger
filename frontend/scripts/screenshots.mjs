@@ -139,7 +139,9 @@ async function demoGif(browser, session) {
 
   await open(page, '/profile')
   await frame(1.6)
-  await page.getByRole('button', { name: 'Month' }).click()
+  await page.getByRole('button', { name: 'Group spending' }).click()
+  await page.waitForTimeout(300)
+  await page.getByRole('button', { name: 'Month', exact: true }).click()
   await page.waitForTimeout(300)
   await frame(1.8)
   await page.getByRole('button', { name: 'Dark' }).click()

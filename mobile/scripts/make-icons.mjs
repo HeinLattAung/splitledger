@@ -3,8 +3,8 @@
 import { resolve } from 'node:path'
 import { chromium } from '../../frontend/node_modules/@playwright/test/index.mjs'
 
-const MARIGOLD = '#FFC23D'
-const PLUM = '#2D1E4F'
+const PERIWINKLE = '#B7C0EE'
+const PLUM = '#330C2F'
 const OUT = resolve(import.meta.dirname, '../assets')
 
 // A coin split in two: two half discs pulled apart, with a small dot for the split point.
@@ -24,14 +24,14 @@ const svg = (body, background) =>
   }${body}</svg>`
 
 const icons = [
-  // Full icon (iOS, Play Store listing): marigold square, plum mark.
-  { file: 'icon.png', svg: svg(mark(PLUM), MARIGOLD), size: 1024 },
+  // Full icon (iOS, Play Store listing): periwinkle square, plum mark.
+  { file: 'icon.png', svg: svg(mark(PLUM), PERIWINKLE), size: 1024 },
   // Android adaptive icon: the system masks it, so the mark stays inside the central safe zone.
   { file: 'android-icon-foreground.png', svg: svg(mark(PLUM, 0.78)), size: 1024 },
-  { file: 'android-icon-background.png', svg: svg('', MARIGOLD), size: 1024 },
+  { file: 'android-icon-background.png', svg: svg('', PERIWINKLE), size: 1024 },
   { file: 'android-icon-monochrome.png', svg: svg(mark('#000000', 0.78)), size: 1024 },
   { file: 'splash-icon.png', svg: svg(mark(PLUM)), size: 1024 },
-  { file: 'favicon.png', svg: svg(mark(PLUM), MARIGOLD), size: 48 },
+  { file: 'favicon.png', svg: svg(mark(PLUM), PERIWINKLE), size: 48 },
 ]
 
 const browser = await chromium.launch({ channel: 'chrome' })

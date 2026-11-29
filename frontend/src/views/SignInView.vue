@@ -258,7 +258,7 @@ async function submit() {
   }
 }
 
-/* Wide screens: the marigold story on the left, the form centred on the right. */
+/* Wide screens: the periwinkle story on the left, the form centred on the right. */
 @media (min-width: 900px) {
   .signin {
     display: grid;

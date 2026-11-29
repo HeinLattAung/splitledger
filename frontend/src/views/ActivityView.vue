@@ -142,7 +142,7 @@ function choose(groupId: string | null) {
   padding: 0 16px;
   border-radius: 20px;
   border: 0;
-  /* Chips sit on the marigold header, so they use header colours in both themes. */
+  /* Chips sit on the periwinkle header, so they use header colours in both themes. */
   background: var(--hero-chip);
   color: var(--on-hero);
   font-size: 15px;

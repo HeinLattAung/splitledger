@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { radius, useTheme } from '@/theme'
 import { Text } from './Text'
 
-/** The marigold header every main screen starts with, reaching up under the status bar. */
+/** The periwinkle header every main screen starts with, reaching up under the status bar. */
 export function Hero({ children }: { children: ReactNode }) {
   const theme = useTheme()
   const insets = useSafeAreaInsets()

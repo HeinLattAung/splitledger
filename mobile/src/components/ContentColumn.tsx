@@ -15,7 +15,7 @@ export function ContentColumn({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets()
   return (
     <View style={{ flex: 1, alignItems: 'center', backgroundColor: theme.bg }}>
-      {/* On tablets the status bar runs past the column; keep it marigold so its dark icons stay readable. */}
+      {/* On tablets the status bar runs past the column; keep it periwinkle so its dark icons stay readable. */}
       <View
         pointerEvents="none"
         style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: theme.hero }}

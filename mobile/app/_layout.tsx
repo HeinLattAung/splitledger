@@ -46,7 +46,7 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <AuthProvider>
-        {/* Every screen starts with the marigold header, which keeps dark text in both themes. */}
+        {/* Every screen starts with the periwinkle header, which keeps dark text in both themes. */}
         <StatusBar style="dark" />
         <ContentColumn>
           <ToastProvider>

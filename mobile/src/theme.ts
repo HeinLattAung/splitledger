@@ -1,7 +1,7 @@
 import { useColorScheme } from 'react-native'
 
 /**
- * The "Sunny" design tokens, matching frontend/src/styles/tokens.css. Screens use these semantic
+ * The "Periwinkle" design tokens, matching frontend/src/styles/tokens.css. Screens use these semantic
  * names only, so light and dark differ here and nowhere else.
  */
 const light = {
@@ -11,21 +11,21 @@ const light = {
   line: '#efeaf5',
   field: '#fbf9fe',
   fieldLine: '#e6e0f0',
-  text: '#2d1e4f',
+  text: '#330c2f',
   textMuted: '#6b6280',
   textFaint: '#8a82a0',
   iconFaint: '#b3abc4',
-  hero: '#ffc23d',
-  onHero: '#2d1e4f',
-  heroControl: '#2d1e4f',
+  hero: '#b7c0ee',
+  onHero: '#330c2f',
+  heroControl: '#330c2f',
   onHeroControl: '#ffffff',
   heroTrack: '#ffffff',
-  heroChip: 'rgba(45, 30, 79, 0.1)',
-  sun: '#ffc23d',
-  sunSoft: '#fff6df',
-  primary: '#2d1e4f',
+  heroChip: 'rgba(51, 12, 47, 0.1)',
+  sun: '#b7c0ee',
+  sunSoft: '#eef0fb',
+  primary: '#7067cf',
   onPrimary: '#ffffff',
-  accent: '#7b5cd6',
+  accent: '#7b287d',
   onAccent: '#ffffff',
   owed: '#147a40',
   owe: '#c2410c',
@@ -33,7 +33,7 @@ const light = {
   barOwe: '#f08a4b',
   barOwed: '#3cb371',
   track: '#f1edf8',
-  heat: ['#ffe7a8', '#ffc23d', '#e08a00'],
+  heat: ['#dde1f7', '#b7c0ee', '#7067cf'],
   tiles: { pink: '#ffe0e6', mint: '#ddf3e4', blue: '#dce6ff', violet: '#e7def6', sun: '#fff0bf' },
 }
 
@@ -50,26 +50,26 @@ const dark: Theme = {
   textMuted: '#b4aacb',
   textFaint: '#8f85a8',
   iconFaint: '#6f6690',
-  // The marigold header stays in dark mode: it is the app's signature, with dark text on it.
-  hero: '#f0b232',
-  onHero: '#2d1e4f',
-  heroControl: '#2d1e4f',
+  // The periwinkle header stays in dark mode: it is the app's signature, with dark plum text on it.
+  hero: '#b7c0ee',
+  onHero: '#330c2f',
+  heroControl: '#330c2f',
   onHeroControl: '#ffffff',
-  heroTrack: '#fbe6b0',
-  heroChip: 'rgba(45, 30, 79, 0.1)',
-  sun: '#ffc23d',
-  sunSoft: '#2b2213',
-  primary: '#ffc23d',
-  onPrimary: '#2d1e4f',
-  accent: '#a993f0',
-  onAccent: '#1a1330',
-  owed: '#5ed394',
+  heroTrack: '#e3e7fa',
+  heroChip: 'rgba(51, 12, 47, 0.1)',
+  sun: '#b7c0ee',
+  sunSoft: '#232448',
+  primary: '#7067cf',
+  onPrimary: '#ffffff',
+  accent: '#e2a8e4',
+  onAccent: '#330c2f',
+  owed: '#cbf3d2',
   owe: '#ff9466',
   oweSoft: '#3d2116',
   barOwe: '#f08a4b',
   barOwed: '#3cb371',
   track: '#2c2347',
-  heat: ['#5a4415', '#b9861f', '#ffc23d'],
+  heat: ['#2b2b55', '#5652a8', '#b7c0ee'],
   tiles: { pink: '#4a2433', mint: '#1d3a2a', blue: '#1f2b4d', violet: '#2e2550', sun: '#3d3215' },
 }
 

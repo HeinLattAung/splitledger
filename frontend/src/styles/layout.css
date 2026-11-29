@@ -1,6 +1,6 @@
-/* Page structure: the marigold header, page body, bottom bars and the wide-screen layout. */
+/* Page structure: the periwinkle header, page body, bottom bars and the wide-screen layout. */
 
-/* ---------- Page header (marigold block) ---------- */
+/* ---------- Page header (periwinkle block) ---------- */
 .hero {
   background: var(--hero);
   color: var(--on-hero);
@@ -10,7 +10,7 @@
   flex-direction: column;
   gap: 16px;
 }
-/* Everything on the marigold header keeps strong contrast in both themes. */
+/* Everything on the periwinkle header keeps strong contrast in both themes. */
 .hero {
   --text-muted: var(--on-hero-muted);
   --segment-track: var(--hero-track);
