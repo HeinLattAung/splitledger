@@ -12,6 +12,7 @@ import { Button } from '@/components/Button'
 import { Hero } from '@/components/Hero'
 import { Icon, icons } from '@/components/Icon'
 import { Notice } from '@/components/Notice'
+import { StatusBarCover } from '@/components/StatusBarCover'
 import { Text } from '@/components/Text'
 import { recordPayments } from '@/payments'
 import { tileColor, useTheme } from '@/theme'
@@ -361,6 +362,7 @@ export default function GroupScreen() {
           )}
         </View>
       </ScrollView>
+      <StatusBarCover />
 
       {group && (
         <View
