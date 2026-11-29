@@ -8,18 +8,26 @@ export function Segmented<T extends string>({
   value,
   onChange,
   label,
+  onHero = false,
 }: {
   options: readonly { value: T; label: string }[]
   value: T
   onChange: (value: T) => void
   label: string
+  /** On the marigold header: a light track and a dark plum selection in both themes. */
+  onHero?: boolean
 }) {
   const theme = useTheme()
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={label}
-      style={{ flexDirection: 'row', padding: 4, borderRadius: 22, backgroundColor: theme.surfaceSunken }}
+      style={{
+        flexDirection: 'row',
+        padding: 4,
+        borderRadius: 22,
+        backgroundColor: onHero ? theme.heroTrack : theme.surfaceSunken,
+      }}
     >
       {options.map((option) => {
         const selected = option.value === value
@@ -35,10 +43,16 @@ export function Segmented<T extends string>({
               borderRadius: 18,
               alignItems: 'center',
               justifyContent: 'center',
-              backgroundColor: selected ? theme.primary : 'transparent',
+              backgroundColor: selected ? (onHero ? theme.heroControl : theme.primary) : 'transparent',
             }}
           >
-            <Text weight="semibold" style={{ fontSize: 15, color: selected ? theme.onPrimary : theme.text }}>
+            <Text
+              weight="semibold"
+              style={{
+                fontSize: 15,
+                color: selected ? (onHero ? theme.onHeroControl : theme.onPrimary) : onHero ? theme.onHero : theme.text,
+              }}
+            >
               {option.label}
             </Text>
           </Pressable>

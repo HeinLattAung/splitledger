@@ -1,5 +1,9 @@
 import type {
+  ActivityPage,
   AuthResponse,
+  InviteAccepted,
+  InviteCreated,
+  InvitePreview,
   Expense,
   ExpenseInput,
   GroupBalances,
@@ -23,6 +27,9 @@ import { randomUUID } from 'expo-crypto'
  * because "localhost" on a phone means the phone itself).
  */
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://splitledger-kohl.vercel.app/api'
+
+/** The website, for links people open in a browser (invite links work for anyone, with or without the app). */
+export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://splitledger-kohl.vercel.app'
 
 /** An API error with the server's RFC 7807 problem details. */
 export class ApiError extends Error {
@@ -116,6 +123,16 @@ export const api = {
   updateTransaction: (id: string, body: TransactionInput) =>
     request<Transaction>('PUT', `/me/transactions/${id}`, body),
   deleteTransaction: (id: string) => request<void>('DELETE', `/me/transactions/${id}`),
+
+  activity: (groupId: string, params: { limit?: number; before?: string } = {}) =>
+    request<ActivityPage>('GET', `/groups/${groupId}/activity${queryString(params)}`),
+
+  createInvite: (groupId: string, expiresInDays: number) =>
+    request<InviteCreated>('POST', `/groups/${groupId}/invites`, { expiresInDays }),
+  revokeInvite: (groupId: string, inviteId: string) =>
+    request<void>('DELETE', `/groups/${groupId}/invites/${inviteId}`),
+  previewInvite: (code: string) => request<InvitePreview>('GET', `/invites/${encodeURIComponent(code)}`),
+  acceptInvite: (code: string) => request<InviteAccepted>('POST', `/invites/${encodeURIComponent(code)}/accept`),
 }
 
 /** "?a=1&b=2" from the set (non-empty) values, or "" when there are none. */

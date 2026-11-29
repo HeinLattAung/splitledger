@@ -26,6 +26,10 @@ export default function TabsLayout() {
         options={{ title: 'Groups', tabBarIcon: ({ color }) => <Icon path={icons.groups} color={color} /> }}
       />
       <Tabs.Screen
+        name="activity"
+        options={{ title: 'Activity', tabBarIcon: ({ color }) => <Icon path={icons.activity} color={color} /> }}
+      />
+      <Tabs.Screen
         name="payments"
         options={{ title: 'Payments', tabBarIcon: ({ color }) => <Icon path={icons.payments} color={color} /> }}
       />

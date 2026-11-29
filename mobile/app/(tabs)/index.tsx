@@ -86,9 +86,15 @@ export default function GroupsScreen() {
             No groups yet
           </Text>
           <Text style={{ color: theme.textMuted, textAlign: 'center', fontSize: 15, lineHeight: 21 }}>
-            Make one for your next trip, your flat or your team on the website for now. Creating groups in the app comes
-            in step 2.
+            Make one for your next trip, your flat or your team, then add what everyone spends.
           </Text>
+          <Button title="Create your first group" onPress={() => router.push('/new-group')} style={{ marginTop: 8 }} />
+          <Button
+            variant="link"
+            title="Join with an invite link"
+            onPress={() => router.push('/join')}
+            style={{ minHeight: 36 }}
+          />
         </View>
       ) : (
         <View style={{ paddingHorizontal: 20, paddingTop: 8 }}>
@@ -136,6 +142,12 @@ export default function GroupsScreen() {
               </Pressable>
             )
           })}
+          <Button
+            variant="link"
+            title="Join a group with an invite link"
+            onPress={() => router.push('/join')}
+            style={{ alignSelf: 'center', marginTop: 12, minHeight: 36 }}
+          />
         </View>
       )}
     </ScrollView>

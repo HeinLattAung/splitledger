@@ -126,7 +126,7 @@ export default function GroupScreen() {
             {isOwner && (
               <Button
                 variant="light"
-                title="Add person"
+                title="Invite"
                 onPress={() => router.push({ pathname: '/groups/[id]/add-person', params: { id } })}
               />
             )}

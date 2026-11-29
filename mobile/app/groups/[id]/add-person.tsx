@@ -7,13 +7,14 @@ import { ApiError, api } from '@/api'
 import { useAuth } from '@/auth'
 import { Button } from '@/components/Button'
 import { Field } from '@/components/Field'
+import { InviteLink } from '@/components/InviteLink'
 import { ModalHeader } from '@/components/ModalHeader'
 import { Notice } from '@/components/Notice'
 import { Text } from '@/components/Text'
 import { tileColor, useTheme } from '@/theme'
 import { useToast } from '@/toast'
 
-/** Add someone who already has a SplitLedger account to the group, by email. Invite links come later. */
+/** Invite people: an invite link anyone can use, or add someone who already has an account by email. */
 export default function AddPersonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const theme = useTheme()
@@ -62,11 +63,16 @@ export default function AddPersonScreen() {
       style={{ flex: 1, backgroundColor: theme.surface }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <ModalHeader title="Add person" subtitle={group?.name} />
+      <ModalHeader title="Invite people" subtitle={group?.name} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 24, gap: 14 }}
       >
+        {group && <InviteLink groupId={group.id} groupName={group.name} />}
+
+        <Text weight="bold" style={{ fontSize: 18, marginTop: 6 }} accessibilityRole="header">
+          Or add someone by email
+        </Text>
         <Field
           label="Their email"
           value={email}
@@ -78,7 +84,7 @@ export default function AddPersonScreen() {
           onSubmitEditing={add}
         />
         <Text style={{ color: theme.textMuted, fontSize: 14, marginTop: -6 }}>
-          They need a SplitLedger account already. Invite links for everyone else come in a later step.
+          They need a SplitLedger account already; for everyone else, share the link above.
         </Text>
         {error ? <Notice tone="warn">{error}</Notice> : null}
         <Button title="Add to group" onPress={add} busy={busy} disabled={!email.trim()} />

@@ -1,68 +1,72 @@
 import { initial } from '@web/lib/overview'
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { useAuth } from '@/auth'
+import { GroupSpending } from '@/components/GroupSpending'
 import { Hero } from '@/components/Hero'
 import { Icon, icons } from '@/components/Icon'
 import { MyMoney } from '@/components/money/MyMoney'
+import { Segmented } from '@/components/Segmented'
 import { Text } from '@/components/Text'
 import { useTheme } from '@/theme'
 
-/** Your profile: who you are, and your personal money manager. */
+const VIEWS = [
+  { value: 'money', label: 'My money' },
+  { value: 'groups', label: 'Group spending' },
+] as const
+
+/** Your profile: who you are, your personal money manager, and your share of the groups' spending. */
 export default function ProfileScreen() {
   const theme = useTheme()
   const { user, signOut } = useAuth()
   const me = user!
+  const [view, setView] = useState<(typeof VIEWS)[number]['value']>('money')
 
-  return (
-    <MyMoney
-      header={
-        <Hero>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View
-              style={{
-                width: 60,
-                height: 60,
-                borderRadius: 30,
-                backgroundColor: theme.accent,
-                borderWidth: 3,
-                borderColor: theme.surface,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Text weight="bold" style={{ fontSize: 24, color: theme.onAccent }}>
-                {initial(me.fullName)}
-              </Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text weight="bold" style={{ fontSize: 24, color: theme.onHero }} accessibilityRole="header">
-                {me.fullName}
-              </Text>
-              <Text style={{ fontSize: 15, color: theme.onHero }} numberOfLines={1}>
-                {me.email}
-              </Text>
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Log out"
-              onPress={signOut}
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 22,
-                backgroundColor: theme.surface,
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Icon path={icons.logout} size={22} color={theme.text} />
-            </Pressable>
-          </View>
-          <Text weight="bold" style={{ fontSize: 20, color: theme.onHero }}>
-            My money
+  const header = (
+    <Hero>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <View
+          style={{
+            width: 60,
+            height: 60,
+            borderRadius: 30,
+            backgroundColor: theme.accent,
+            borderWidth: 3,
+            borderColor: theme.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Text weight="bold" style={{ fontSize: 24, color: theme.onAccent }}>
+            {initial(me.fullName)}
           </Text>
-        </Hero>
-      }
-    />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text weight="bold" style={{ fontSize: 24, color: theme.onHero }} accessibilityRole="header">
+            {me.fullName}
+          </Text>
+          <Text style={{ fontSize: 15, color: theme.onHero }} numberOfLines={1}>
+            {me.email}
+          </Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Log out"
+          onPress={signOut}
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            backgroundColor: theme.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <Icon path={icons.logout} size={22} color={theme.text} />
+        </Pressable>
+      </View>
+      <Segmented options={VIEWS} value={view} onChange={setView} label="Show" onHero />
+    </Hero>
   )
+  return view === 'money' ? <MyMoney header={header} /> : <GroupSpending header={header} />
 }

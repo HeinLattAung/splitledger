@@ -19,6 +19,8 @@ const light = {
   onHero: '#2d1e4f',
   heroControl: '#2d1e4f',
   onHeroControl: '#ffffff',
+  heroTrack: '#ffffff',
+  heroChip: 'rgba(45, 30, 79, 0.1)',
   sun: '#ffc23d',
   sunSoft: '#fff6df',
   primary: '#2d1e4f',
@@ -30,6 +32,8 @@ const light = {
   oweSoft: '#ffe4d2',
   barOwe: '#f08a4b',
   barOwed: '#3cb371',
+  track: '#f1edf8',
+  heat: ['#ffe7a8', '#ffc23d', '#e08a00'],
   tiles: { pink: '#ffe0e6', mint: '#ddf3e4', blue: '#dce6ff', violet: '#e7def6', sun: '#fff0bf' },
 }
 
@@ -51,6 +55,8 @@ const dark: Theme = {
   onHero: '#2d1e4f',
   heroControl: '#2d1e4f',
   onHeroControl: '#ffffff',
+  heroTrack: '#fbe6b0',
+  heroChip: 'rgba(45, 30, 79, 0.1)',
   sun: '#ffc23d',
   sunSoft: '#2b2213',
   primary: '#ffc23d',
@@ -62,6 +68,8 @@ const dark: Theme = {
   oweSoft: '#3d2116',
   barOwe: '#f08a4b',
   barOwed: '#3cb371',
+  track: '#2c2347',
+  heat: ['#5a4415', '#b9861f', '#ffc23d'],
   tiles: { pink: '#4a2433', mint: '#1d3a2a', blue: '#1f2b4d', violet: '#2e2550', sun: '#3d3215' },
 }
 
