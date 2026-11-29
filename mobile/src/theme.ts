@@ -91,3 +91,9 @@ export const fonts = {
 }
 
 export const radius = { sheet: 32, card: 20, control: 16 }
+
+/**
+ * Text follows the phone's font-size setting up to this much larger. Beyond it, rows and buttons
+ * on small phones run out of room; 1.4× still covers most people who turn the size up.
+ */
+export const MAX_FONT_SCALE = 1.4

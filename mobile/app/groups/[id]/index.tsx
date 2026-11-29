@@ -179,7 +179,12 @@ export default function GroupScreen() {
               <Text weight="medium" style={{ fontSize: 17 }}>
                 {status.tone === 'owe' ? 'You owe' : status.tone === 'owed' ? "You're owed" : "You're even"}
               </Text>
-              <Text weight="bold" style={{ fontSize: 26, color: toneColor(status.netCents) }}>
+              <Text
+                weight="bold"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                style={{ fontSize: 26, color: toneColor(status.netCents) }}
+              >
                 {formatMoney(Math.abs(status.netCents) / 100, group.currency)}
               </Text>
             </View>
@@ -276,7 +281,9 @@ export default function GroupScreen() {
                     <View
                       key={transferKey(t)}
                       style={{
+                        // With large text on a small phone the button moves under the sentence instead of squeezing it.
                         flexDirection: 'row',
+                        flexWrap: 'wrap',
                         alignItems: 'center',
                         gap: 10,
                         backgroundColor: theme.surface,
@@ -286,7 +293,7 @@ export default function GroupScreen() {
                         paddingRight: 10,
                       }}
                     >
-                      <View style={{ flex: 1 }}>
+                      <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160 }}>
                         <Text weight="semibold">{paymentText(t)}</Text>
                         <Text weight="bold" style={{ fontSize: 18 }}>
                           {formatMoney(t.amount, balances.currency)}

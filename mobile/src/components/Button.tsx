@@ -54,6 +54,10 @@ export function Button({
       ) : (
         <Text
           weight="semibold"
+          // Labels stay on one line and shrink when the phone's text size is turned up; links may wrap.
+          numberOfLines={variant === 'link' ? undefined : 1}
+          adjustsFontSizeToFit={variant !== 'link'}
+          minimumFontScale={0.7}
           style={{
             color: colors.fg,
             fontSize: block ? 18 : 15,

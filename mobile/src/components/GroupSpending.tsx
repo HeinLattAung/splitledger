@@ -291,7 +291,15 @@ export function GroupSpending({ header }: { header: ReactNode }) {
               Shared costs
             </Text>
             <View style={{ backgroundColor: theme.sunSoft, borderRadius: 20, padding: 16, gap: 10 }}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  flexWrap: 'wrap',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 8,
+                }}
+              >
                 <Text weight="semibold" style={{ fontSize: 17 }}>
                   {monthLong(today)} budget
                 </Text>

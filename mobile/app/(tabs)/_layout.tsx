@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router'
 import { Platform, View } from 'react-native'
 import { Icon, icons } from '@/components/Icon'
+import { Text } from '@/components/Text'
 import { StatusBarCover } from '@/components/StatusBarCover'
-import { fonts, useTheme } from '@/theme'
+import { useTheme } from '@/theme'
 
 export default function TabsLayout() {
   const theme = useTheme()
@@ -13,7 +14,18 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarActiveTintColor: theme.text,
           tabBarInactiveTintColor: theme.textFaint,
-          tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 12 },
+          // Our own label so it shrinks to fit instead of cutting off ("Payme…") at large text sizes.
+          tabBarLabel: ({ children, color }) => (
+            <Text
+              weight="semibold"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+              style={{ fontSize: 12, color, paddingHorizontal: 2 }}
+            >
+              {children}
+            </Text>
+          ),
           tabBarStyle: {
             backgroundColor: theme.surface,
             borderTopColor: theme.line,

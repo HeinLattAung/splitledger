@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider, useAuth } from '@/auth'
+import { ContentColumn } from '@/components/ContentColumn'
 import { ToastProvider } from '@/toast'
 import { useTheme } from '@/theme'
 
@@ -47,9 +48,11 @@ export default function RootLayout() {
       <AuthProvider>
         {/* Every screen starts with the marigold header, which keeps dark text in both themes. */}
         <StatusBar style="dark" />
-        <ToastProvider>
-          <RootStack />
-        </ToastProvider>
+        <ContentColumn>
+          <ToastProvider>
+            <RootStack />
+          </ToastProvider>
+        </ContentColumn>
       </AuthProvider>
     </SafeAreaProvider>
   )

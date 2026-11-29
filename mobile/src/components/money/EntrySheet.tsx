@@ -8,6 +8,7 @@ import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-cont
 import { ApiError, api, newIdempotencyKey } from '@/api'
 import { Button } from '@/components/Button'
 import { Choice } from '@/components/Choice'
+import { ContentColumn } from '@/components/ContentColumn'
 import { DateField } from '@/components/DateField'
 import { Field } from '@/components/Field'
 import { Icon, icons } from '@/components/Icon'
@@ -36,7 +37,9 @@ export function EntrySheet(props: {
   return (
     <Modal animationType="slide" presentationStyle="pageSheet" onRequestClose={props.onClose}>
       <SafeAreaProvider>
-        <EntryForm {...props} />
+        <ContentColumn>
+          <EntryForm {...props} />
+        </ContentColumn>
       </SafeAreaProvider>
     </Modal>
   )

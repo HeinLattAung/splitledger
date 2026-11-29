@@ -18,7 +18,7 @@ import { ModalHeader } from '@/components/ModalHeader'
 import { Notice } from '@/components/Notice'
 import { Segmented } from '@/components/Segmented'
 import { Text } from '@/components/Text'
-import { fonts, radius, tileColor, useTheme } from '@/theme'
+import { MAX_FONT_SCALE, fonts, radius, tileColor, useTheme } from '@/theme'
 import { useToast } from '@/toast'
 import { closeScreen } from '@/navigation'
 
@@ -364,6 +364,7 @@ export default function ExpenseScreen() {
                           onChangeText={(text) => update({ exact: { ...form.exact, [m.userId]: text } })}
                           editable={canChange}
                           keyboardType="decimal-pad"
+                          maxFontSizeMultiplier={MAX_FONT_SCALE}
                           placeholder="0.00"
                           placeholderTextColor={theme.textFaint}
                           style={{

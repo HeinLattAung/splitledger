@@ -235,9 +235,8 @@ function PersonRow({
           <Text weight="bold">{initial(p.name)}</Text>
         </View>
         <View style={{ flex: 1, gap: 2 }}>
-          <Text weight="medium" numberOfLines={2}>
-            {sentence}
-          </Text>
+          {/* No line limit: cutting it off ("Lena Fischer owes …") would hide who owes whom. */}
+          <Text weight="medium">{sentence}</Text>
           <Text style={{ fontSize: 14, color: theme.textMuted }} numberOfLines={1}>
             {groupsLine}
           </Text>
@@ -255,8 +254,11 @@ function PersonRow({
           {p.transfers.map((t) => {
             const line = `${t.direction === 'incoming' ? `${t.fromName} owes you` : `You owe ${t.toName}`} ${formatMoney(t.amount, t.group.currency)}`
             return (
-              <View key={transferKey(t)} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <View style={{ flex: 1 }}>
+              <View
+                key={transferKey(t)}
+                style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}
+              >
+                <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 160 }}>
                   <Text weight="semibold" style={{ fontSize: 15 }}>
                     {t.group.name}
                   </Text>

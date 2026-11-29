@@ -226,12 +226,15 @@ export function MyMoney({ header }: { header: ReactNode }) {
             <Text weight="medium" style={{ color: theme.onPrimary, opacity: 0.85, fontSize: 15 }}>
               Total balance
             </Text>
-            <Text weight="bold" style={{ color: theme.onPrimary, fontSize: 36 }}>
+            {/* Amounts never break mid-number: they shrink to fit instead. */}
+            <Text weight="bold" numberOfLines={1} adjustsFontSizeToFit style={{ color: theme.onPrimary, fontSize: 36 }}>
               {summary ? balanceText(summary.balance) : '–'}
             </Text>
             <View
               style={{
                 flexDirection: 'row',
+                flexWrap: 'wrap',
+                rowGap: 8,
                 marginTop: 12,
                 paddingTop: 12,
                 borderTopWidth: 1,
@@ -242,9 +245,14 @@ export function MyMoney({ header }: { header: ReactNode }) {
                 { label: 'Income', value: summary?.income },
                 { label: 'Expenses', value: summary?.expense },
               ].map((x) => (
-                <View key={x.label} style={{ flex: 1, gap: 2 }}>
+                <View key={x.label} style={{ flexGrow: 1, flexBasis: 120, gap: 2 }}>
                   <Text style={{ color: theme.onPrimary, opacity: 0.8, fontSize: 13 }}>{x.label}</Text>
-                  <Text weight="bold" style={{ color: theme.onPrimary, fontSize: 19 }}>
+                  <Text
+                    weight="bold"
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                    style={{ color: theme.onPrimary, fontSize: 19 }}
+                  >
                     {x.value === undefined ? '–' : money(x.value)}
                   </Text>
                 </View>

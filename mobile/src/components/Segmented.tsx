@@ -40,14 +40,19 @@ export function Segmented<T extends string>({
             style={{
               flex: 1,
               minHeight: 40,
+              paddingHorizontal: 6,
               borderRadius: 18,
               alignItems: 'center',
               justifyContent: 'center',
               backgroundColor: selected ? (onHero ? theme.heroControl : theme.primary) : 'transparent',
             }}
           >
+            {/* One line always: with the phone's text size turned up, the label shrinks to fit its segment. */}
             <Text
               weight="semibold"
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
               style={{
                 fontSize: 15,
                 color: selected ? (onHero ? theme.onHeroControl : theme.onPrimary) : onHero ? theme.onHero : theme.text,

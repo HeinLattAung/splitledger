@@ -1,5 +1,5 @@
 import { TextInput, View, type TextInputProps } from 'react-native'
-import { fonts, radius, useTheme } from '@/theme'
+import { MAX_FONT_SCALE, fonts, radius, useTheme } from '@/theme'
 import { Text } from './Text'
 
 /** A labelled text input with an optional error line under it. */
@@ -19,6 +19,7 @@ export function Field({
       <View style={{ justifyContent: 'center' }}>
         <TextInput
           accessibilityLabel={label}
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
           placeholderTextColor={theme.textFaint}
           style={[
             {
