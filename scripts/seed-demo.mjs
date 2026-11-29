@@ -139,6 +139,40 @@ async function main() {
     }
   }
 
+  // Alex's personal money manager: a month of income and spending.
+  const existingEntries = await must(call('GET', '/me/transactions?limit=1', { token: u.alex.token }), 'Listing entries')
+  if (existingEntries.items.length) {
+    console.log('Skipped personal entries (already there)')
+  } else {
+    const entries = [
+      ['INCOME', '3200.00', 'SALARY', 'Monthly salary', 27, 9, 0],
+      ['EXPENSE', '950.00', 'HOUSING', 'Rent', 26, 10, 0],
+      ['EXPENSE', '64.90', 'BILLS', 'Phone and internet', 20, 19, 30],
+      ['EXPENSE', '48.30', 'FOOD', 'Groceries', 12, 18, 20],
+      ['EXPENSE', '39.00', 'TRANSPORT', 'Monthly train pass', 10, 8, 10],
+      ['INCOME', '420.00', 'BUSINESS', 'Freelance logo design', 8, 14, 0],
+      ['EXPENSE', '14.50', 'ENTERTAINMENT', 'Cinema', 6, 20, 30],
+      ['EXPENSE', '9.80', 'FOOD', 'Lunch with Mai', 3, 12, 40],
+      ['EXPENSE', '59.99', 'SHOPPING', 'Running shoes', 2, 17, 5],
+      ['EXPENSE', '22.40', 'HEALTH', 'Pharmacy', 1, 11, 15],
+      ['INCOME', '25.00', 'REFUND', 'Returned headphones', 1, 16, 0],
+      ['EXPENSE', '4.20', 'FOOD', 'Coffee', 0, 8, 45],
+    ]
+    for (const [type, amount, category, note, ago, hour, minute] of entries) {
+      const when = new Date()
+      when.setDate(when.getDate() - ago)
+      when.setHours(hour, minute, 0, 0)
+      await must(
+        call('POST', '/me/transactions', {
+          token: u.alex.token,
+          body: { type, amount, category, note, occurredAt: when.toISOString() },
+        }),
+        `Adding "${note}"`,
+      )
+    }
+    console.log(`Added ${entries.length} personal entries for Alex`)
+  }
+
   console.log(`\nDone. Sign in at http://localhost:5173 with any demo email and the password ${DEMO_PASSWORD}`)
 }
 

@@ -13,6 +13,10 @@
 /* Everything on the marigold header keeps strong contrast in both themes. */
 .hero {
   --text-muted: var(--on-hero-muted);
+  --segment-track: var(--hero-track);
+  --segment-text: var(--on-hero);
+  --segment-selected: var(--hero-control);
+  --on-segment-selected: var(--on-hero-control);
 }
 .hero .btn--primary {
   background: var(--hero-control);

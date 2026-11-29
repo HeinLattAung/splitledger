@@ -35,7 +35,7 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Makes {@code POST /api/groups/{id}/expenses} and {@code POST /api/groups/{id}/settlements}
+ * Makes {@code POST /api/groups/{id}/expenses}, {@code POST /api/groups/{id}/settlements} and {@code POST /api/me/transactions}
  * safe to retry when the client sends an {@code Idempotency-Key} header.
  *
  * <ol>
@@ -59,7 +59,7 @@ public class IdempotencyFilter extends OncePerRequestFilter {
     public static final String REPLAYED_HEADER = "Idempotent-Replayed";
 
     private static final Logger log = LoggerFactory.getLogger(IdempotencyFilter.class);
-    private static final Pattern IDEMPOTENT_PATH = Pattern.compile("^/api/groups/[^/]+/(expenses|settlements)$");
+    private static final Pattern IDEMPOTENT_PATH = Pattern.compile("^/api/(groups/[^/]+/(expenses|settlements)|me/transactions)$");
     /** Visible ASCII, no spaces; long enough for UUIDs and most client-generated keys. */
     private static final Pattern VALID_KEY = Pattern.compile("^[\\x21-\\x7E]{1,255}$");
     private static final String KEY_PREFIX = "idempotency:";

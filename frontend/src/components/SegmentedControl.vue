@@ -25,8 +25,8 @@ const model = defineModel<T>({ required: true })
   grid-auto-flow: column;
   padding: 4px;
   border-radius: 22px;
-  background: var(--surface);
-  color: var(--text);
+  background: var(--segment-track, var(--surface));
+  color: var(--segment-text, var(--text));
 }
 .segmented button {
   min-height: 40px;
@@ -37,8 +37,9 @@ const model = defineModel<T>({ required: true })
   font-weight: 600;
   cursor: pointer;
 }
+/* Containers can restyle the selected option, e.g. the marigold header uses its own dark plum. */
 .segmented button[aria-pressed='true'] {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--segment-selected, var(--primary));
+  color: var(--on-segment-selected, var(--on-primary));
 }
 </style>

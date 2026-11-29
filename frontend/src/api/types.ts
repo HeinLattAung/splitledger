@@ -171,3 +171,70 @@ export interface Problem {
   detail?: string
   errors?: Record<string, string>
 }
+
+// ---- Personal money manager ----
+
+export type TransactionType = 'INCOME' | 'EXPENSE'
+
+export type TransactionCategory =
+  | 'FOOD'
+  | 'TRANSPORT'
+  | 'SHOPPING'
+  | 'BILLS'
+  | 'HOUSING'
+  | 'HEALTH'
+  | 'ENTERTAINMENT'
+  | 'TRAVEL'
+  | 'EDUCATION'
+  | 'SALARY'
+  | 'BUSINESS'
+  | 'GIFT'
+  | 'INVESTMENT'
+  | 'REFUND'
+  | 'OTHER'
+
+export interface Transaction {
+  id: string
+  type: TransactionType
+  amount: number
+  currency: string
+  category: TransactionCategory
+  note: string | null
+  occurredAt: string
+  createdAt: string
+}
+
+export interface TransactionInput {
+  type: TransactionType
+  amount: number
+  category: TransactionCategory
+  note: string | null
+  occurredAt: string
+}
+
+export interface TransactionQuery {
+  type?: TransactionType
+  category?: TransactionCategory
+  from?: string
+  to?: string
+  q?: string
+  limit?: number
+  before?: string
+}
+
+export interface TransactionPage {
+  items: Transaction[]
+  nextBefore: string | null
+}
+
+export interface MoneySummary {
+  currency: string
+  from: string | null
+  to: string | null
+  income: number
+  expense: number
+  net: number
+  balance: number
+  count: number
+  categories: { type: TransactionType; category: TransactionCategory; amount: number; count: number }[]
+}

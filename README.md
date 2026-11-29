@@ -19,7 +19,8 @@ An app for splitting shared expenses within groups — who paid, who owes what, 
 - **Add / edit expense** — split equally or by exact amounts, with a live preview that uses the backend's rounding rule ("you take the extra cent because you paid") and a running "still to share out" total. Creating sends an `Idempotency-Key`; editing sends the expense's `version`, and if someone else saved first the sheet reloads their version, says who changed it and highlights what changed.
 - **Activity** — everything that happened, across groups or filtered to one, with paging.
 - **Payments** — one line per person, netted across every group, with each group's payment (or all of them at once) a tap away.
-- **Profile** — your share of spending by day, week (bar chart) and month (calendar), a monthly budget, where the money went, and the colour theme (automatic, light or dark).
+- **Profile: My money** — a personal money manager, separate from the groups: record income and expenses with a category, a note and the date and time; see your total balance and the period's income and expenses (week, month, year or all time, stepping back through earlier periods); a summary by category; and the history grouped by day, filtered by type and category and searchable by note.
+- **Profile: Group spending** — your share of the groups' spending by day, week (bar chart) and month (calendar), a monthly budget, and where the money went. Profile also sets the colour theme (automatic, light or dark).
 - **Invites** — owners make a link to copy or share; opening it signed out leads through sign-up and straight into the group.
 
 ### Screenshots
@@ -103,6 +104,10 @@ Plain greedy is not always optimal — for balances `−6, −5, −3, +1, +6, +
 - `GET /api/groups/{groupId}/activity` lists who did what, newest first — expenses added, edited and deleted, payments recorded and undone, members joining.
 - It reads the outbox, which every write already fills inside its own transaction, so the feed can never disagree with the data. V5 added `group_id` and `actor_id` columns (backfilled from older events) and an index for the query.
 - Paging is keyset-based: each page returns `nextBefore`, and the next page continues strictly before that event on `(created_at, id)`, so pages stay stable while new events arrive.
+
+### Personal money manager
+
+`/api/me/transactions` keeps each user's own income and expenses, separate from group splitting. Entries are private: another user's id returns the same 404 as one that doesn't exist. Categories are validated against the type (Salary is income only, Food is an expense only, Other is either). The history is filtered in the database (type, category, time range, a case-insensitive note search with `%` and `_` matched literally) and paged with a keyset cursor on `(occurred_at, id)`, the same way as the activity feed. The summary returns income, expenses and net for a period, totals per category, and the all-time balance, from one grouped query per range.
 
 ### API documentation
 Interactive docs via [springdoc-openapi](https://springdoc.org): Swagger UI at `/swagger-ui.html` and the OpenAPI spec at `/v3/api-docs`. Use **Authorize** with a token from login to try protected endpoints.
@@ -294,6 +299,11 @@ Every endpoint except health, register, login and the API docs requires `Authori
 | `DELETE` | `/api/groups/{groupId}/invites/{inviteId}` | Revoke an invite link (owners only) | `204` |
 | `GET` | `/api/invites/{code}` | Preview the group an invite link is for | `200` |
 | `POST` | `/api/invites/{code}/accept` | Join the group through an invite link | `200` |
+| `GET` | `/api/me/transactions` | Your income and expenses, newest first (`type`, `category`, `from`, `to`, `q`, `limit`, `before`) | `200` |
+| `GET` | `/api/me/transactions/summary` | Income, expenses, net and totals per category for `from`–`to`, plus the all-time balance | `200` |
+| `POST` | `/api/me/transactions` | Record income or an expense (`Idempotency-Key` supported) | `201` |
+| `PUT` | `/api/me/transactions/{id}` | Change an entry | `200` |
+| `DELETE` | `/api/me/transactions/{id}` | Delete an entry | `204` |
 
 Common error statuses: `400` validation or business-rule failure, `401` missing or invalid token, `403` not a member / not allowed, `404` unknown group, user or expense, or an invalid invite link, `409` duplicate, stale `version`, or idempotency conflict.
 

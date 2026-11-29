@@ -1,6 +1,11 @@
 import { auth } from '../auth'
 import type {
   GroupIcon,
+  MoneySummary,
+  Transaction,
+  TransactionInput,
+  TransactionPage,
+  TransactionQuery,
   ActivityPage,
   AuthResponse,
   Expense,
@@ -129,4 +134,24 @@ export const api = {
     request<void>('DELETE', `/groups/${groupId}/invites/${inviteId}`),
   previewInvite: (code: string) => request<InvitePreview>('GET', `/invites/${encodeURIComponent(code)}`),
   acceptInvite: (code: string) => request<InviteAccepted>('POST', `/invites/${encodeURIComponent(code)}/accept`),
+
+  transactions: (query: TransactionQuery = {}) =>
+    request<TransactionPage>('GET', `/me/transactions${queryString(query)}`),
+  moneySummary: (range: { from?: string; to?: string } = {}) =>
+    request<MoneySummary>('GET', `/me/transactions/summary${queryString(range)}`),
+  createTransaction: (body: TransactionInput, idempotencyKey: string) =>
+    request<Transaction>('POST', '/me/transactions', { body, idempotencyKey }),
+  updateTransaction: (id: string, body: TransactionInput) =>
+    request<Transaction>('PUT', `/me/transactions/${id}`, { body }),
+  deleteTransaction: (id: string) => request<void>('DELETE', `/me/transactions/${id}`),
+}
+
+/** "?a=1&b=2" from the set (non-empty) values, or "" when there are none. */
+function queryString(params: object): string {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') query.set(key, String(value))
+  }
+  const qs = query.toString()
+  return qs ? `?${qs}` : ''
 }

@@ -28,6 +28,7 @@
   --hero-control: #2d1e4f;
   --on-hero-control: #ffffff;
   --hero-chip: rgba(45, 30, 79, 0.1);
+  --hero-track: #ffffff;
   --sun: #ffc23d;
   --sun-soft: #fff6df;
   --primary: #2d1e4f;
@@ -89,6 +90,7 @@
   /* The marigold header stays: it is the app's signature, with dark text on it in both themes. */
   --hero: #f0b232;
   --on-hero: #2d1e4f;
+  --hero-track: #fbe6b0;
   --sun: #ffc23d;
   --sun-soft: #2b2213;
   --primary: #ffc23d;
