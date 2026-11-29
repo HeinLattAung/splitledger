@@ -19,6 +19,7 @@ import type {
   TransactionPage,
   TransactionQuery,
 } from '@web/api/types'
+import { RETRY_DELAYS_MS, WAKING_MESSAGE, canRetry, createWakingSignal, isWaking, sleep } from '@web/lib/wake'
 import { randomUUID } from 'expo-crypto'
 
 /**
@@ -46,6 +47,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Whether a request is waiting for the sleeping server to wake, for the "waking up" notice. */
+export const serverWaking = createWakingSignal()
+
 let getToken: () => string | null = () => null
 let onUnauthorized: () => void = () => {}
 
@@ -67,17 +71,34 @@ async function request<T>(method: string, path: string, body?: unknown, idempote
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
 
-  let response: Response
-  try {
-    response = await fetch(API_URL + path, {
+  const send = () =>
+    fetch(API_URL + path, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     })
+
+  let response: Response
+  try {
+    response = await send()
+    // The server may be asleep: wait for it and try again, when doing so can't repeat anything.
+    if (isWaking(response.status) && canRetry(method, path, idempotencyKey)) {
+      serverWaking.start()
+      try {
+        for (const delay of RETRY_DELAYS_MS) {
+          if (!isWaking(response.status)) break
+          await sleep(delay)
+          response = await send()
+        }
+      } finally {
+        serverWaking.stop()
+      }
+    }
   } catch {
     throw new ApiError(0, { title: 'Offline', detail: "Can't reach SplitLedger. Check your connection and try again." })
   }
 
+  if (isWaking(response.status)) throw new ApiError(response.status, { title: 'Waking up', detail: WAKING_MESSAGE })
   if (response.status === 401 && token) onUnauthorized()
   if (!response.ok) {
     const problem = (await response.json().catch(() => ({}))) as Problem

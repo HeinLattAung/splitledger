@@ -1,4 +1,5 @@
 import { auth } from '../auth'
+import { RETRY_DELAYS_MS, WAKING_MESSAGE, canRetry, createWakingSignal, isWaking, sleep } from '../lib/wake'
 import type {
   GroupIcon,
   MoneySummary,
@@ -40,6 +41,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Whether a request is waiting for the sleeping server to wake, for the "waking up" notice. */
+export const serverWaking = createWakingSignal()
+
 let onUnauthorized: () => void = () => {}
 
 /** Called when the server rejects our token, so the app can send the user to sign in. */
@@ -59,20 +63,42 @@ async function request<T>(method: string, path: string, options: RequestOptions 
   const token = auth.token
   if (token) headers.Authorization = `Bearer ${token}`
 
-  let response: Response
-  try {
-    response = await fetch(BASE + path, {
+  const send = () =>
+    fetch(BASE + path, {
       method,
       headers,
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
     })
+
+  let response: Response
+  try {
+    response = await send()
+    // The server may be asleep: wait for it and try again, when doing so can't repeat anything.
+    if (isWaking(response.status) && canRetry(method, path, options.idempotencyKey)) {
+      serverWaking.start()
+      try {
+        for (const delay of RETRY_DELAYS_MS) {
+          if (!isWaking(response.status)) break
+          await sleep(delay)
+          response = await send()
+        }
+      } finally {
+        serverWaking.stop()
+      }
+    }
   } catch {
     throw new ApiError(0, { title: 'Offline', detail: "Can't reach SplitLedger. Check your connection and try again." })
   }
 
+  if (isWaking(response.status)) throw new ApiError(response.status, { title: 'Waking up', detail: WAKING_MESSAGE })
   if (response.status === 204) return undefined as T
   const text = await response.text()
-  const json = text ? JSON.parse(text) : undefined
+  let json: unknown
+  try {
+    json = text ? JSON.parse(text) : undefined
+  } catch {
+    json = undefined // not JSON, e.g. a proxy's error page
+  }
 
   if (!response.ok) {
     if (response.status === 401 && token) {

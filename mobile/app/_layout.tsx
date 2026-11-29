@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { AuthProvider, useAuth } from '@/auth'
 import { AppIntro } from '@/components/AppIntro'
 import { ContentColumn } from '@/components/ContentColumn'
+import { WakingNotice } from '@/components/WakingNotice'
 import { ToastProvider } from '@/toast'
 import { useTheme } from '@/theme'
 
@@ -55,6 +56,7 @@ export default function RootLayout() {
             <RootStack />
           </ToastProvider>
         </ContentColumn>
+        <WakingNotice />
         <Intro />
       </AuthProvider>
     </SafeAreaProvider>
