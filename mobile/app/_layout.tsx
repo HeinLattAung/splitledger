@@ -3,6 +3,7 @@ import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { wakeServer } from '@/api'
 import { AuthProvider, useAuth } from '@/auth'
 import { AppIntro } from '@/components/AppIntro'
 import { ContentColumn } from '@/components/ContentColumn'
@@ -11,6 +12,8 @@ import { ToastProvider } from '@/toast'
 import { useTheme } from '@/theme'
 
 SplashScreen.preventAutoHideAsync().catch(() => {})
+// Start waking the API while the intro plays
+wakeServer()
 
 /** The opening animation; it hides the native splash and waits for the saved session to load. */
 function Intro() {

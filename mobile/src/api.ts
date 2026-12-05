@@ -32,6 +32,14 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'https://splitledger-k
 /** The website, for links people open in a browser (invite links work for anyone, with or without the app). */
 export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'https://splitledger-kohl.vercel.app'
 
+/**
+ * Starts waking the sleeping server as soon as the app opens, so it's usually up by the time
+ * someone has typed their email and password. Fire and forget: nothing waits on the answer.
+ */
+export function wakeServer(): void {
+  fetch(API_URL + '/health').catch(() => {})
+}
+
 /** An API error with the server's RFC 7807 problem details. */
 export class ApiError extends Error {
   constructor(
